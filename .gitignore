@@ -1,0 +1,15 @@
+# Dependencies & local caches
+node_modules/
+.DS_Store
+Thumbs.db
+
+# Environment & secrets
+.env
+.env.*
+.dev.vars
+*.pem
+*.key
+
+# Editor / IDE
+.vscode/
+.idea/

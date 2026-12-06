@@ -1,0 +1,11 @@
+{
+  "name": "project-tracker-ppc",
+  "version": "1.0.0",
+  "description": "Standalone frontend-only PPC Project Milestone Tracker",
+  "scripts": {
+    "start": "npx serve public"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}

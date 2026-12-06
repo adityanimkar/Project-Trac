@@ -1,0 +1,2759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fullscreen Interactive Timeline - PPC Project Tracker</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  
+  :root {
+    --bg: #ffffff;
+    --bg2: #f8fafc;
+    --bg3: #f1f5f9;
+    --text: #0f172a;
+    --text2: #475569;
+    --text3: #94a3b8;
+    --border: rgba(15, 23, 42, 0.08);
+    --border2: rgba(15, 23, 42, 0.16);
+    --rad-md: 8px;
+    --rad-lg: 12px;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -1px rgba(0,0,0,0.03);
+    --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.05), 0 4px 6px -2px rgba(0,0,0,0.02);
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --accent-light: #eff6ff;
+    --green-bg: #dcfce7;
+    --green-text: #166534;
+    --amber-bg: #fef9c3;
+    --amber-text: #854d0e;
+    --red-bg: #fee2e2;
+    --red-text: #991b1b;
+    --blue-bg: #dbeafe;
+    --blue-text: #1e40af;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #ffffff;
+      --bg2: #f8fafc;
+      --bg3: #f1f5f9;
+      --text: #0f172a;
+      --text2: #475569;
+      --text3: #94a3b8;
+      --border: rgba(15, 23, 42, 0.08);
+      --border2: rgba(15, 23, 42, 0.16);
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-light: #eff6ff;
+      --green-bg: #dcfce7;
+      --green-text: #166534;
+      --amber-bg: #fef9c3;
+      --amber-text: #854d0e;
+      --red-bg: #fee2e2;
+      --red-text: #991b1b;
+      --blue-bg: #dbeafe;
+      --blue-text: #1e40af;
+    }
+  }
+
+  body {
+    font-family: 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg3);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 13px;
+    line-height: 1.5;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 1.5rem;
+    position: relative;
+    z-index: 100;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .nav-logo-center {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 10;
+  }
+  .nav-logo-center img {
+    height: 38px;
+    width: auto;
+    object-fit: contain;
+    pointer-events: auto;
+  }
+  @media (max-width: 900px) {
+    .nav-logo-center {
+      display: none;
+    }
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-width: 0;
+  }
+
+  .btn-back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--border2);
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+  }
+
+  .btn-back:hover {
+    background: var(--bg2);
+    transform: translateX(-2px);
+    border-color: var(--text);
+  }
+
+  .project-selector-container {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .project-selector-container select {
+    font-family: 'Outfit', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+    padding-right: 24px;
+    outline: none;
+    max-width: 380px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    appearance: none;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right center;
+    background-size: 16px;
+  }
+
+  .project-sub {
+    font-size: 11px;
+    color: var(--text2);
+    font-weight: 400;
+    margin-top: 2px;
+    display: flex;
+    gap: 8px;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  /* BUTTONS */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 8px 14px;
+    border: 1px solid var(--border2);
+    border-radius: var(--rad-md);
+    background: var(--bg);
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: inherit;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .btn:hover {
+    background: var(--bg2);
+    border-color: var(--text2);
+  }
+
+  .btn:active {
+    transform: scale(0.97);
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
+  }
+
+  .btn-primary:hover {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+  }
+
+  /* SCALE TOGGLE */
+  .scale-toggle {
+    display: flex;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    padding: 2px;
+    border-radius: var(--rad-md);
+  }
+
+  .scale-btn {
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border: none;
+    background: transparent;
+    color: var(--text2);
+    cursor: pointer;
+    border-radius: calc(var(--rad-md) - 2px);
+    transition: all 0.15s ease;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .scale-btn.active {
+    background: var(--bg);
+    color: var(--text);
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* LAYOUT SHELL */
+  .workspace {
+    display: flex;
+    flex: 1;
+    height: calc(100vh - 64px);
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* SIDEBAR */
+  aside {
+    width: 320px;
+    background: var(--bg);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    overflow-y: auto;
+    padding: 1.25rem;
+    gap: 1.25rem;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .aside-title {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text2);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--rad-lg);
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* KPI WIDGETS */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .kpi-item {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--rad-md);
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .kpi-label {
+    font-size: 10px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    margin-bottom: 2px;
+  }
+
+  .kpi-val {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .kpi-val.danger { color: var(--red-text); }
+  .kpi-val.ok { color: var(--green-text); }
+
+  /* SEARCH & FILTERS */
+  .search-box {
+    position: relative;
+  }
+
+  .search-input {
+    width: 100%;
+    font-family: inherit;
+    font-size: 12px;
+    padding: 8px 12px 8px 32px;
+    border: 1px solid var(--border2);
+    border-radius: var(--rad-md);
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+    transition: all 0.2s ease;
+  }
+
+  .search-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-light);
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text3);
+    pointer-events: none;
+    font-size: 14px;
+  }
+
+  .search-clear {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text3);
+    font-size: 12px;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 2px;
+    display: none;
+  }
+
+  .search-clear:hover {
+    color: var(--text);
+  }
+
+  /* DEPT CHECKLIST */
+  .filter-actions {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    margin-bottom: 8px;
+  }
+
+  .filter-link {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .filter-link:hover {
+    text-decoration: underline;
+  }
+
+  .dept-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-height: 280px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
+  .dept-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 8px;
+    border-radius: var(--rad-md);
+    cursor: pointer;
+    transition: background 0.15s ease;
+    user-select: none;
+  }
+
+  .dept-item:hover {
+    background: var(--bg);
+  }
+
+  .dept-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .dept-checkbox {
+    width: 15px;
+    height: 15px;
+    border-radius: 4px;
+    border: 1px solid var(--border2);
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .dept-name {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .dept-color-badge {
+    width: 24px;
+    height: 8px;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+
+  /* PROGRESS KPI */
+  .prog-container {
+    margin-top: 10px;
+  }
+
+  .prog-bar-bg {
+    width: 100%;
+    height: 6px;
+    background: var(--bg3);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+
+  .prog-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    width: 0%;
+    border-radius: 3px;
+    transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* TIMELINE VIEWPORT */
+  main {
+    flex: 1;
+    overflow: auto;
+    position: relative;
+    background: var(--bg3);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .viewport-controls {
+    position: sticky;
+    top: 12px;
+    right: 12px;
+    z-index: 90;
+    align-self: flex-end;
+    display: flex;
+    gap: 8px;
+    margin-bottom: -44px; /* Float controls elegantly on top of timeline */
+  }
+
+  .float-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--border2);
+    background: var(--bg);
+    color: var(--text);
+    box-shadow: var(--shadow-md);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    transition: all 0.2s ease;
+  }
+
+  .float-btn:hover {
+    background: var(--bg2);
+    border-color: var(--text);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-lg);
+  }
+
+  /* TIMELINE GRID TABLE */
+  .timeline-container {
+    flex: 1;
+    overflow: auto;
+    padding: 1.5rem;
+  }
+
+  .gantt-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--rad-lg);
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+    display: inline-block;
+    min-width: 100%;
+  }
+
+  #gantt-table {
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 11px;
+    color: var(--text);
+    table-layout: fixed;
+  }
+
+  #gantt-table th, #gantt-table td {
+    border-bottom: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    padding: 6px 8px;
+    text-align: center;
+    white-space: nowrap;
+    box-sizing: border-box;
+  }
+
+  #gantt-table thead {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  #gantt-table thead th {
+    background: var(--bg2);
+    color: var(--text2);
+    font-weight: 600;
+  }
+
+  /* Sticky Column 1 (Dept) */
+  .sticky-col-1 {
+    position: sticky !important;
+    left: 0 !important;
+    z-index: 8;
+    background: var(--bg) !important;
+  }
+  thead .sticky-col-1 {
+    z-index: 12;
+    background: var(--bg2) !important;
+  }
+
+  /* Sticky Column 2 (Sr) */
+  .sticky-col-2 {
+    position: sticky !important;
+    left: 100px !important;
+    z-index: 8;
+    background: var(--bg) !important;
+  }
+  thead .sticky-col-2 {
+    z-index: 12;
+    background: var(--bg2) !important;
+  }
+
+  /* Sticky Column 3 (Desc) */
+  .sticky-col-3 {
+    position: sticky !important;
+    left: 140px !important;
+    z-index: 8;
+    background: var(--bg) !important;
+    text-align: left;
+    box-shadow: 2px 0 5px rgba(0,0,0,0.04);
+  }
+  thead .sticky-col-3 {
+    z-index: 12;
+    background: var(--bg2) !important;
+  }
+
+  /* Sticky Columns 1-3 span (for row 1 header) */
+  .sticky-col-1-3 {
+    position: sticky !important;
+    left: 0 !important;
+    z-index: 12;
+    background: var(--bg2) !important;
+  }
+
+  #gantt-table tr:hover td:nth-child(1),
+  #gantt-table tr:hover td:nth-child(2),
+  #gantt-table tr:hover td:nth-child(3) {
+    background: var(--bg2);
+  }
+
+  /* Monthly Divider Styles */
+  .gantt-month-divider {
+    border-left: 2px solid var(--border2) !important;
+  }
+
+  /* Timeline Header Styling */
+  th.gantt-col-header {
+    width: 28px;
+    min-width: 28px;
+    padding: 4px 0;
+    font-size: 9px;
+    font-weight: 500;
+  }
+
+  /* Active zoomed cell */
+  #gantt-table td.gantt-cell {
+    padding: 0;
+    width: 28px;
+    min-width: 28px;
+    height: 24px;
+    border-right: 1px dashed rgba(0,0,0,0.06);
+    position: relative;
+  }
+  
+  @media (prefers-color-scheme: dark) {
+    #gantt-table td.gantt-cell { border-right: 1px dashed rgba(255,255,255,0.06); }
+  }
+
+  #gantt-table td.gantt-cell-spanned {
+    padding: 3px 1px;
+    height: 24px;
+    position: relative;
+    vertical-align: middle;
+  }
+
+  /* BAR PILLS */
+  .gantt-bar-wrapper {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    padding: 0 1px;
+  }
+
+  .gantt-bar {
+    height: 16px;
+    border-radius: 4px;
+    width: 100%;
+    position: relative;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .gantt-bar-label-text {
+    font-size: 8.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: none;
+    padding: 0 4px;
+    line-height: 1;
+  }
+
+  .gantt-bar:hover {
+    transform: translateY(-1px) scaleY(1.15);
+    filter: brightness(1.08);
+    box-shadow: 0 3px 6px rgba(0,0,0,0.15);
+    z-index: 50;
+  }
+
+  /* Generic bars fallback */
+  .gantt-bar-plan {
+    background: var(--accent);
+    box-shadow: 0 1px 2px rgba(37, 99, 235, 0.15);
+    color: #ffffff !important;
+  }
+
+  .gantt-bar-actual {
+    background: var(--accent-light);
+    border: 1.5px solid var(--accent);
+    box-shadow: 0 1px 2px rgba(37, 99, 235, 0.08);
+    color: #0f172a !important;
+  }
+
+  /* PREMIUM ACCESSIBLE TOOLTIPS */
+  .gantt-bar-tooltip {
+    visibility: hidden;
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%) translateY(4px);
+    background: #0f172a;
+    color: #ffffff;
+    padding: 6px 10px;
+    border-radius: var(--rad-md);
+    font-size: 10px;
+    font-weight: 500;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.15s, transform 0.15s;
+    box-shadow: var(--shadow-lg);
+    z-index: 100;
+    pointer-events: none;
+    line-height: 1.2;
+  }
+
+  .gantt-bar:hover .gantt-bar-tooltip {
+    visibility: visible;
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .gantt-bar-tooltip::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 4px solid transparent;
+    border-top-color: #0f172a;
+  }
+
+  /* COLLAPSIBLE ROW TRANSITION */
+  tr.collapsed-row {
+    display: none;
+  }
+
+  /* DEPARTMENT PALETTES (SHARED 1:1 WITH DASHBOARD) */
+  /* Sales: Rose */
+  .gantt-bar-plan-Sales { background: #f43f5e !important; box-shadow: 0 1px 2px rgba(244, 63, 94, 0.15) !important; }
+  .gantt-bar-actual-Sales { background: #ffe4e6 !important; border: 1.5px solid #f43f5e !important; box-shadow: 0 1px 2px rgba(244, 63, 94, 0.08) !important; }
+
+  /* Design: Purple */
+  .gantt-bar-plan-Design { background: #8b5cf6 !important; box-shadow: 0 1px 2px rgba(139, 92, 246, 0.15) !important; }
+  .gantt-bar-actual-Design { background: #f5f3ff !important; border: 1.5px solid #8b5cf6 !important; box-shadow: 0 1px 2px rgba(139, 92, 246, 0.08) !important; }
+
+  /* Kitting Store -1: Amber */
+  .gantt-bar-plan-Kitting_Store_-1 { background: #d97706 !important; box-shadow: 0 1px 2px rgba(217, 119, 6, 0.15) !important; }
+  .gantt-bar-actual-Kitting_Store_-1 { background: #fef3c7 !important; border: 1.5px solid #d97706 !important; box-shadow: 0 1px 2px rgba(217, 119, 6, 0.08) !important; }
+
+  /* PPC: Indigo */
+  .gantt-bar-plan-PPC { background: #6366f1 !important; box-shadow: 0 1px 2px rgba(99, 102, 241, 0.15) !important; }
+  .gantt-bar-actual-PPC { background: #e0e7ff !important; border: 1.5px solid #6366f1 !important; box-shadow: 0 1px 2px rgba(99, 102, 241, 0.08) !important; }
+
+  /* Purchase: Teal */
+  .gantt-bar-plan-Purchase { background: #14b8a6 !important; box-shadow: 0 1px 2px rgba(20, 184, 166, 0.15) !important; }
+  .gantt-bar-actual-Purchase { background: #ccfbf1 !important; border: 1.5px solid #14b8a6 !important; box-shadow: 0 1px 2px rgba(20, 184, 166, 0.08) !important; }
+
+  /* Production: Orange */
+  .gantt-bar-plan-Production { background: #f97316 !important; box-shadow: 0 1px 2px rgba(249, 115, 22, 0.15) !important; }
+  .gantt-bar-actual-Production { background: #ffedd5 !important; border: 1.5px solid #f97316 !important; box-shadow: 0 1px 2px rgba(249, 115, 22, 0.08) !important; }
+
+  /* Dies & Blocks: Bronze */
+  .gantt-bar-plan-Dies___Blocks { background: #b45309 !important; box-shadow: 0 1px 2px rgba(180, 83, 9, 0.15) !important; }
+  .gantt-bar-actual-Dies___Blocks { background: #fef3c7 !important; border: 1.5px solid #b45309 !important; box-shadow: 0 1px 2px rgba(180, 83, 9, 0.08) !important; }
+
+  /* Kitting Store -2: Lime */
+  .gantt-bar-plan-Kitting_Store_-2 { background: #84cc16 !important; box-shadow: 0 1px 2px rgba(132, 204, 22, 0.15) !important; }
+  .gantt-bar-actual-Kitting_Store_-2 { background: #f7fee7 !important; border: 1.5px solid #84cc16 !important; box-shadow: 0 1px 2px rgba(132, 204, 22, 0.08) !important; }
+
+  /* Electrical: Emerald */
+  .gantt-bar-plan-Electrical { background: #10b981 !important; box-shadow: 0 1px 2px rgba(16, 185, 129, 0.15) !important; }
+  .gantt-bar-actual-Electrical { background: #ecfdf5 !important; border: 1.5px solid #10b981 !important; box-shadow: 0 1px 2px rgba(16, 185, 129, 0.08) !important; }
+
+  /* Software: Slate */
+  .gantt-bar-plan-Software { background: #64748b !important; box-shadow: 0 1px 2px rgba(100, 116, 139, 0.15) !important; }
+  .gantt-bar-actual-Software { background: #f1f5f9 !important; border: 1.5px solid #64748b !important; box-shadow: 0 1px 2px rgba(100, 116, 139, 0.08) !important; }
+
+  /* Assembly: Magenta */
+  .gantt-bar-plan-Assembly { background: #d946ef !important; box-shadow: 0 1px 2px rgba(217, 70, 239, 0.15) !important; }
+  .gantt-bar-actual-Assembly { background: #fdf4ff !important; border: 1.5px solid #d946ef !important; box-shadow: 0 1px 2px rgba(217, 70, 239, 0.08) !important; }
+
+  /* T&T: Sky Blue */
+  .gantt-bar-plan-T_T { background: #0ea5e9 !important; box-shadow: 0 1px 2px rgba(14, 165, 233, 0.15) !important; }
+  .gantt-bar-actual-T_T { background: #f0f9ff !important; border: 1.5px solid #0ea5e9 !important; box-shadow: 0 1px 2px rgba(14, 165, 233, 0.08) !important; }
+
+  /* I-FAT: Violet */
+  .gantt-bar-plan-I-FAT { background: #a855f7 !important; box-shadow: 0 1px 2px rgba(168, 85, 247, 0.15) !important; }
+  .gantt-bar-actual-I-FAT { background: #faf5ff !important; border: 1.5px solid #a855f7 !important; box-shadow: 0 1px 2px rgba(168, 85, 247, 0.08) !important; }
+
+  /* C-FAT: Pink */
+  .gantt-bar-plan-C-FAT { background: #ec4899 !important; box-shadow: 0 1px 2px rgba(236, 72, 153, 0.15) !important; }
+  .gantt-bar-actual-C-FAT { background: #fdf2f8 !important; border: 1.5px solid #ec4899 !important; box-shadow: 0 1px 2px rgba(236, 72, 153, 0.08) !important; }
+
+  /* SCROLLBAR STYLE */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--border2);
+    border-radius: 99px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--text3);
+  }
+
+  .btn-blue { border-color: var(--blue-text); color: var(--blue-text); background: transparent; }
+  .btn-blue:hover { background: var(--blue-bg); }
+
+  /* Export Dropdown Styles */
+  .dropdown {
+    position: relative;
+    display: inline-block;
+  }
+  .dropdown-menu {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: calc(100% + 6px);
+    background: var(--bg);
+    border: 0.5px solid var(--border2);
+    border-radius: var(--rad-md);
+    box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);
+    z-index: 1000;
+    min-width: 170px;
+    overflow: hidden;
+  }
+  .dropdown-menu.show {
+    display: block;
+    animation: ddIn 0.12s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @keyframes ddIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .dropdown-menu a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    color: var(--text);
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 500;
+    transition: background 0.15s ease, color 0.15s ease;
+    text-align: left;
+  }
+  .dropdown-menu a:hover {
+    background: var(--bg2);
+    color: var(--accent);
+  }
+  .dropdown-menu a i {
+    font-size: 14px;
+    color: var(--text2);
+    width: 16px;
+    text-align: center;
+  }
+  .dropdown-menu a:hover i {
+    color: var(--accent);
+  }
+
+  /* TOAST NOTIFICATION */
+  .toast-container {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    pointer-events: none;
+  }
+  .toast {
+    pointer-events: auto;
+    background: var(--bg);
+    color: var(--text);
+    border: 0.5px solid var(--border2);
+    border-radius: var(--rad-md);
+    padding: 12px 16px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 280px;
+    max-width: 400px;
+    transform: translateY(20px);
+    opacity: 0;
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s;
+  }
+  .toast.show {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  .toast-error {
+    border-left: 4px solid var(--red-text);
+  }
+  .toast-error .toast-icon {
+    color: var(--red-text);
+    background: var(--red-bg);
+  }
+  .toast-success {
+    border-left: 4px solid var(--green-text);
+  }
+  .toast-success .toast-icon {
+    color: var(--green-text);
+    background: var(--green-bg);
+  }
+  .toast-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .toast-message {
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  @media print {
+    @page { size: landscape; margin: 10mm; }
+    header, aside, .viewport-controls, .dropdown { display: none !important; }
+    body, .workspace, main, .timeline-container {
+      overflow: visible !important;
+      height: auto !important;
+      width: 100% !important;
+      display: block !important;
+      background: white !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .gantt-card {
+      box-shadow: none !important;
+      border: none !important;
+      width: 100% !important;
+    }
+    #gantt-table {
+      width: 100% !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <a href="index.html" class="btn-back" title="Back to main Dashboard">
+      <i class="ti ti-arrow-left"></i>
+    </a>
+    <div class="project-selector-container">
+      <select id="project-selector" onchange="onProjectSelect(this.value)" aria-label="Switch Project"></select>
+      <div class="project-sub" id="project-meta-summary">
+        <!-- populated dynamically -->
+      </div>
+    </div>
+  </div>
+  
+  <div class="nav-logo-center" style="display: none;">
+    <img src="logo.png" alt="Technoshell Logo">
+  </div>
+  
+  <div class="header-right">
+    <div class="scale-toggle">
+      <button class="scale-btn active" id="scale-daily" onclick="changeScale('daily')">Daily</button>
+      <button class="scale-btn" id="scale-weekly" onclick="changeScale('weekly')">Weekly</button>
+      <button class="scale-btn" id="scale-monthly" onclick="changeScale('monthly')">Monthly</button>
+    </div>
+    
+    <!-- Checklist Export Dropdown -->
+    <div class="dropdown">
+      <button class="btn btn-blue dropdown-toggle" onclick="toggleDropdown('checklist-dd', event)">
+        <i class="ti ti-checklist" aria-hidden="true"></i> Checklist Export <i class="ti ti-chevron-down" style="font-size:10px;margin-left:2px;"></i>
+      </button>
+      <div class="dropdown-menu" id="checklist-dd">
+        <a href="#" onclick="exportChecklistExcel(); event.preventDefault();"><i class="ti ti-file-spreadsheet"></i> Excel Spreadsheet</a>
+        <a href="#" onclick="exportChecklistPDF('a4'); event.preventDefault();"><i class="ti ti-file-type-pdf"></i> PDF Document (A4)</a>
+        <a href="#" onclick="exportChecklistPDF('a3'); event.preventDefault();"><i class="ti ti-file-type-pdf"></i> PDF Document (A3)</a>
+      </div>
+    </div>
+
+    <!-- Gantt Export Dropdown -->
+    <div class="dropdown">
+      <button class="btn btn-primary dropdown-toggle" onclick="toggleDropdown('gantt-dd', event)">
+        <i class="ti ti-chart-bar" aria-hidden="true"></i> Gantt Export <i class="ti ti-chevron-down" style="font-size:10px;margin-left:2px;"></i>
+      </button>
+      <div class="dropdown-menu" id="gantt-dd">
+        <a href="#" onclick="exportGanttExcel(); event.preventDefault();"><i class="ti ti-file-spreadsheet"></i> Excel Spreadsheet</a>
+        <a href="#" onclick="exportGanttPDF('a4'); event.preventDefault();"><i class="ti ti-file-type-pdf"></i> PDF Document (A4)</a>
+        <a href="#" onclick="exportGanttPDF('a3'); event.preventDefault();"><i class="ti ti-file-type-pdf"></i> PDF Document (A3)</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="workspace">
+  <!-- LEFT SIDEBAR -->
+  <aside>
+    <!-- KPI SECTION -->
+    <div>
+      <h3 class="aside-title"><i class="ti ti-chart-pie"></i> Timeline Performance</h3>
+      <div class="kpi-grid">
+        <div class="kpi-item">
+          <span class="kpi-label">Plan Req.</span>
+          <span class="kpi-val" id="kpi-plan-req">—</span>
+        </div>
+        <div class="kpi-item">
+          <span class="kpi-label">Actual Duration</span>
+          <span class="kpi-val" id="kpi-actual">—</span>
+        </div>
+        <div class="kpi-item" style="grid-column: 1 / -1">
+          <span class="kpi-label">Timeline Variance / Delay</span>
+          <span class="kpi-val" id="kpi-delay">—</span>
+        </div>
+      </div>
+      
+      <div class="card prog-container" style="margin-top: 8px;">
+        <div style="display:flex; justify-content:space-between; font-size:11px; font-weight:600;">
+          <span style="color:var(--text2)">Project Progress</span>
+          <span id="kpi-progress-pct" style="color:var(--accent)">0%</span>
+        </div>
+        <div class="prog-bar-bg">
+          <div class="prog-bar-fill" id="kpi-progress-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEARCH & SEARCH FILTERS -->
+    <div>
+      <h3 class="aside-title"><i class="ti ti-search"></i> Search Milestones</h3>
+      <div class="search-box">
+        <i class="ti ti-search search-icon"></i>
+        <input type="text" id="milestone-search" class="search-input" placeholder="Type to filter milestones..." oninput="onSearchChange(this.value)">
+        <button class="search-clear" id="search-clear" onclick="clearSearch()"><i class="ti ti-x"></i></button>
+      </div>
+    </div>
+
+    <!-- DEPARTMENT FILTER & LEGEND -->
+    <div style="display:flex; flex-direction:column; flex:1; min-height:0;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 6px;">
+        <h3 class="aside-title" style="margin-bottom:0;"><i class="ti ti-filter"></i> Departments</h3>
+        <div class="filter-actions">
+          <span class="filter-link" onclick="toggleAllDepts(true)">All</span>
+          <span style="color:var(--text3); margin: 0 4px;">|</span>
+          <span class="filter-link" onclick="toggleAllDepts(false)">None</span>
+        </div>
+      </div>
+      
+      <div class="dept-list" id="dept-filter-list">
+        <!-- populated dynamically -->
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN VIEWPORT -->
+  <main>
+    <div class="viewport-controls">
+      <button class="float-btn" onclick="scrollToActiveRange()" title="Auto-scroll to active dates">
+        <i class="ti ti-crosshair"></i>
+      </button>
+    </div>
+    
+    <div class="timeline-container" id="timeline-scroll-area">
+      <div class="gantt-card">
+        <table id="gantt-table">
+          <colgroup id="gantt-colgroup"></colgroup>
+          <thead id="gantt-head"></thead>
+          <tbody id="gantt-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+const DEPTS = [
+  {dept:"Sales",items:[
+    {sr:1,desc:"Machine 1st Kick off meeting"},
+    {sr:2,desc:"Machine 2nd Kick off meeting"},
+    {sr:3,desc:"Tooling Kick off meeting"}
+  ]},
+  {dept:"Design",items:[
+    {sr:1,desc:"Machine drawings & BOM release"},
+    {sr:2,desc:"Tooling drawings & BOM release"}
+  ]},
+  {dept:"Electrical-B/T BOM",items:[
+    {sr:1,desc:"Electrical B/T BOM Released to Purchase"}
+  ]},
+  {dept:"Kitting Store",items:[
+    {sr:1,desc:"Machine drawings & BOMs handover to PPC"}
+  ]},
+  {dept:"Purchase-B/T Materials",items:[
+    {sr:1,desc:"100% Boughtout parts ready for handover"}
+  ]},
+  {dept:"PPC",items:[
+    {sr:1,desc:"Manufacturing BOM H/o to Purchase"}
+  ]},
+  {dept:"Purchase- raw material",items:[
+    {sr:1,desc:"100% raw materials"}
+  ]},
+  {dept:"PPC ",items:[
+    {sr:1,desc:"100% Machine Parts handover to Kitting Store"},
+    {sr:2,desc:"100% Tooling parts handover to kitting Store"}
+  ]},
+  {dept:"Production",items:[
+    {sr:1,desc:"100% parts mfg done for Machine"},
+    {sr:2,desc:"100% parts mfg done for Tooling"}
+  ]},
+  {dept:"Dies & Blocks",items:[
+    {sr:1,desc:"Stamping cliché/ Sleeve / Rollers handover to Kitting"}
+  ]},
+  {dept:"Kitting Store ",items:[
+    {sr:1,desc:"100% machine with B/t Handover to Assembly"}
+  ]},
+  {dept:"Electrical- drawings",items:[
+    {sr:1,desc:"Electrical circuit drawings handover to assembly"}
+  ]},
+  {dept:"Assembly",items:[
+    {sr:1,desc:"Assembly of Machine"},
+    {sr:2,desc:"Assembly of Tooling"}
+  ]},
+  {dept:"Electrical & Software",items:[
+    {sr:1,desc:"Machine Start Up"}
+  ]},
+  {dept:"Software",items:[
+    {sr:1,desc:"Machine 100% Software Work Completion"}
+  ]},
+  {dept:"T&T",items:[
+    {sr:1,desc:"Machine Validation"},
+    {sr:2,desc:"Machine Tooling validation"}
+  ]},
+  {dept:"I-FAT",items:[
+    {sr:1,desc:"I-FAT"}
+  ]},
+  {dept:"C-FAT",items:[
+    {sr:1,desc:"C-FAT"}
+  ]}
+];
+
+let projects = [];
+let currentIdx = -1;
+let currentScale = 'daily';
+let activeSearch = '';
+let visibleDepts = new Set(DEPTS.map(d => d.dept));
+
+// Elegant Toast notification system
+function showToast(message, type = 'success') {
+  let container = document.querySelector('.toast-container');
+  if (!container) {
+    container = document.createElement('div');
+    container.className = 'toast-container';
+    document.body.appendChild(container);
+  }
+  
+  const toast = document.createElement('div');
+  toast.className = `toast toast-${type}`;
+  
+  const icon = type === 'error' ? 'ti-alert-circle' : 'ti-circle-check';
+  toast.innerHTML = `
+    <div class="toast-icon"><i class="ti ${icon}"></i></div>
+    <div class="toast-message">${message}</div>
+  `;
+  
+  container.appendChild(toast);
+  
+  // Trigger animation
+  setTimeout(() => toast.classList.add('show'), 10);
+  
+  // Auto dismiss
+  setTimeout(() => {
+    toast.classList.remove('show');
+    setTimeout(() => {
+      toast.remove();
+      if (container.children.length === 0) {
+        container.remove();
+      }
+    }, 300);
+  }, 4000);
+}
+
+function init() {
+  const cached = localStorage.getItem('ppc_projects');
+  if (cached) {
+    try {
+      projects = JSON.parse(cached);
+    } catch (e) {
+      console.error('Failed to parse cached projects:', e);
+      projects = [];
+    }
+  }
+
+  if (projects.length > 0) {
+    setupSelectedProject();
+    buildProjectSelector();
+    buildDeptChecklist();
+    renderAll();
+    setTimeout(scrollToActiveRange, 300);
+  } else {
+    showToast("No projects available. Redirecting to dashboard...", "error");
+    setTimeout(() => { window.location.href = 'index.html'; }, 2000);
+  }
+}
+
+function setupSelectedProject() {
+  const urlParams = new URLSearchParams(window.location.search);
+  const projectId = urlParams.get('id');
+  if (projectId) {
+    currentIdx = projects.findIndex(p => String(p.id) === String(projectId));
+  }
+  if (currentIdx === -1 || currentIdx >= projects.length) {
+    currentIdx = 0;
+  }
+}
+
+function buildProjectSelector() {
+  const select = document.getElementById('project-selector');
+  select.innerHTML = projects.map((p, idx) => {
+    const isCompleted = p.status === 'completed';
+    const label = p.name + (isCompleted ? ' (Completed)' : '');
+    return `<option value="${idx}" ${idx === currentIdx ? 'selected' : ''}>${label}</option>`;
+  }).join('');
+}
+
+function onProjectSelect(idxStr) {
+  currentIdx = parseInt(idxStr, 10);
+  // Update browser URL query parameter silently without full reload
+  const p = projects[currentIdx];
+  const url = new URL(window.location.href);
+  url.searchParams.set('id', p.id);
+  window.history.pushState({ path: url.toString() }, '', url.toString());
+  
+  renderAll();
+  setTimeout(scrollToActiveRange, 150);
+}
+
+function buildDeptChecklist() {
+  const listEl = document.getElementById('dept-filter-list');
+  listEl.innerHTML = DEPTS.map(d => {
+    const className = getDeptClassName(d.dept);
+    const checked = visibleDepts.has(d.dept) ? 'checked' : '';
+    return `
+      <div class="dept-item" onclick="toggleDept('${d.dept}', event)">
+        <div class="dept-left">
+          <input type="checkbox" id="chk-${className}" class="dept-checkbox" ${checked} onclick="event.stopPropagation(); toggleDept('${d.dept}', event);">
+          <span class="dept-name">${d.dept}</span>
+        </div>
+        <div class="dept-color-badge gantt-bar-plan-${className}"></div>
+      </div>
+    `;
+  }).join('');
+}
+
+function toggleDept(dept, e) {
+  if (visibleDepts.has(dept)) {
+    visibleDepts.delete(dept);
+  } else {
+    visibleDepts.add(dept);
+  }
+  
+  const className = getDeptClassName(dept);
+  const chk = document.getElementById(`chk-${className}`);
+  if (chk) {
+    chk.checked = visibleDepts.has(dept);
+  }
+  
+  renderGantt();
+}
+
+function toggleAllDepts(showAll) {
+  if (showAll) {
+    visibleDepts = new Set(DEPTS.map(d => d.dept));
+  } else {
+    visibleDepts.clear();
+  }
+  
+  DEPTS.forEach(d => {
+    const chk = document.getElementById(`chk-${getDeptClassName(d.dept)}`);
+    if (chk) chk.checked = showAll;
+  });
+  
+  renderGantt();
+}
+
+function changeScale(scale) {
+  currentScale = scale;
+  ['daily', 'weekly', 'monthly'].forEach(s => {
+    document.getElementById(`scale-${s}`).classList.toggle('active', s === scale);
+  });
+  renderGantt();
+}
+
+function onSearchChange(val) {
+  activeSearch = val.toLowerCase().trim();
+  document.getElementById('search-clear').style.display = activeSearch ? 'block' : 'none';
+  renderGantt();
+}
+
+function clearSearch() {
+  document.getElementById('milestone-search').value = '';
+  onSearchChange('');
+}
+
+/* ── HELPER UTILITIES ── */
+function daysBetween(d1, d2) {
+  if (!d1 || !d2) return null;
+  const a = new Date(d1), b = new Date(d2);
+  if (isNaN(a) || isNaN(b)) return null;
+  return Math.round((b - a) / 86400000);
+}
+function getOtd(req, act) {
+  if (req === null || act === null || req === undefined || act === undefined) return { pct: null, text: '—' };
+  if (req === 0) return { pct: null, text: '—' }; // can't divide by zero
+  // Formula: OTD% = 100 + ((Required - Actual) / Required × 100)
+  const pct = Math.round(100 + ((req - act) / req * 100));
+  const text = pct >= 100 ? 'Yes' : 'No';
+  return { pct, text };
+}
+
+function fmt(d) {
+  if (!d) return '—';
+  return new Date(d+'T00:00:00').toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+}
+
+function formatLocalDate(date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function fmtGanttDate(dStr) {
+  if (!dStr) return '';
+  const parts = dStr.split('-');
+  if (parts.length !== 3) return dStr;
+  return `${parts[2]}/${parts[1]}/${parts[0]}`;
+}
+
+const parseDate = s => s ? new Date(s + 'T00:00:00') : null;
+
+function getDeptClassName(dept) {
+  if (!dept) return '';
+  const d = dept.trim();
+  if (d === 'Sales') return 'Sales';
+  if (d === 'Design') return 'Design';
+  if (d === 'PPC') return 'PPC';
+  if (d === 'Production') return 'Production';
+  if (d === 'Assembly') return 'Assembly';
+  if (d === 'Software') return 'Software';
+  if (d === 'T&T') return 'T_T';
+  if (d === 'I-FAT') return 'I-FAT';
+  if (d === 'C-FAT') return 'C-FAT';
+  
+  if (d === 'Dies & Blocks') return 'Dies___Blocks';
+  
+  if (d === 'Electrical-B/T BOM' || d === 'Electrical- drawings' || d === 'Electrical & Software') {
+    return 'Electrical';
+  }
+  
+  if (d === 'Purchase-B/T Materials' || d === 'Purchase- raw material') {
+    return 'Purchase';
+  }
+  
+  if (dept === 'Kitting Store') {
+    return 'Kitting_Store_-1';
+  }
+  if (dept === 'Kitting Store ') {
+    return 'Kitting_Store_-2';
+  }
+  
+  return d.replace(/[^a-zA-Z0-9-]/g, '_');
+}
+
+function getProjectDateRange(p) {
+  const dates = [];
+  if (p.ps) dates.push(parseDate(p.ps));
+  if (p.pe) dates.push(parseDate(p.pe));
+  if (p.as) dates.push(parseDate(p.as));
+  if (p.ae) dates.push(parseDate(p.ae));
+  DEPTS.forEach(d => {
+    d.items.forEach(item => {
+      const m = (p.milestones || {})[`${d.dept}__${item.sr}`] || {};
+      if (m.cs) dates.push(parseDate(m.cs));
+      if (m.ce) dates.push(parseDate(m.ce));
+      if (m.as) dates.push(parseDate(m.as));
+      if (m.ae) dates.push(parseDate(m.ae));
+    });
+  });
+  const valid = dates.filter(d => d && !isNaN(d.getTime()));
+  if (valid.length === 0) {
+    const today = new Date();
+    const nextMonth = new Date();
+    nextMonth.setMonth(today.getMonth() + 1);
+    return { minDate: today, maxDate: nextMonth };
+  }
+  return {
+    minDate: new Date(Math.min(...valid)),
+    maxDate: new Date(Math.max(...valid))
+  };
+}
+
+function rangeOverlaps(start1, end1, start2, end2) {
+  if (!start1 || !end1 || !start2 || !end2) return false;
+  return start1 <= end2 && end1 >= start2;
+}
+
+/* ── COLUMN GENERATOR ── */
+function getGanttColumns(minDate, maxDate, scale) {
+  const cols = [];
+  let cur = new Date(minDate);
+  
+  if (scale === 'daily') {
+    while (cur <= maxDate) {
+      const day = cur.getDay();
+      const month = cur.getMonth();
+      const dateNum = cur.getDate();
+      const year = cur.getFullYear();
+
+      const isRedHoliday = (month === 4 && dateNum === 7);
+      const dStr = formatLocalDate(cur);
+      cols.push({
+        date: new Date(cur),
+        startStr: dStr,
+        endStr: dStr,
+        dayNum: dateNum,
+        label: String(dateNum),
+        headerLabel: cur.toLocaleDateString('en-US', { month: 'short' }) + '-' + String(year).slice(-2),
+        isRedHoliday
+      });
+      cur.setDate(cur.getDate() + 1);
+    }
+  } else if (scale === 'weekly') {
+    // Columns are weeks (Mondays)
+    const day = cur.getDay();
+    const diff = cur.getDate() - day + (day === 0 ? -6 : 1);
+    cur.setDate(diff);
+    
+    while (cur <= maxDate) {
+      const weekStart = new Date(cur);
+      const weekEnd = new Date(cur);
+      weekEnd.setDate(weekEnd.getDate() + 6);
+      
+      const startStr = formatLocalDate(weekStart);
+      const endStr = formatLocalDate(weekEnd);
+      
+      cols.push({
+        date: new Date(weekStart),
+        startStr,
+        endStr,
+        dayNum: weekStart.getDate(),
+        label: weekStart.getDate() + '/' + (weekStart.getMonth()+1),
+        headerLabel: weekStart.toLocaleDateString('en-US', { month: 'short', year: '2-digit' }),
+        isRedHoliday: false
+      });
+      
+      cur.setDate(cur.getDate() + 7);
+    }
+  } else if (scale === 'monthly') {
+    // Columns are months
+    cur.setDate(1);
+    while (cur <= maxDate) {
+      const monthStart = new Date(cur);
+      const monthEnd = new Date(cur.getFullYear(), cur.getMonth() + 1, 0);
+      
+      const startStr = formatLocalDate(monthStart);
+      const endStr = formatLocalDate(monthEnd);
+      
+      cols.push({
+        date: new Date(monthStart),
+        startStr,
+        endStr,
+        dayNum: monthStart.getMonth() + 1,
+        label: monthStart.toLocaleDateString('en-US', { month: 'short' }),
+        headerLabel: String(monthStart.getFullYear()),
+        isRedHoliday: false
+      });
+      
+      cur.setMonth(cur.getMonth() + 1);
+    }
+  }
+  return cols;
+}
+
+/* ── ROW RENDERING CELLS ── */
+function renderGanttRowCells(cols, startDate, endDate, barClass, label, dept) {
+  let html = '';
+  let colIdx = 0;
+  
+  while (colIdx < cols.length) {
+    const c = cols[colIdx];
+    const isOverlapped = rangeOverlaps(startDate, endDate, c.startStr, c.endStr);
+    
+    if (isOverlapped) {
+      // Find spanned range
+      let span = 1;
+      while (colIdx + span < cols.length && rangeOverlaps(startDate, endDate, cols[colIdx + span].startStr, cols[colIdx + span].endStr)) {
+        span++;
+      }
+      
+      const dateRangeStr = `${fmtGanttDate(startDate)} to ${fmtGanttDate(endDate)}`;
+      const barTitle = `${label}: ${dateRangeStr}`;
+      
+      let classes = 'gantt-cell-spanned';
+      if (colIdx > 0 && cols[colIdx - 1].headerLabel !== c.headerLabel) classes += ' gantt-month-divider';
+      
+      let customClass = '';
+      if (dept) {
+        customClass = `${barClass}-${getDeptClassName(dept)}`;
+      }
+      
+      html += `
+        <td colspan="${span}" class="${classes}">
+          <div class="gantt-bar-wrapper">
+            <div class="gantt-bar ${barClass} ${customClass}" title="${barTitle}">
+              <span class="gantt-bar-label-text">${dept}</span>
+              <span class="gantt-bar-tooltip">${label}: ${fmtGanttDate(startDate)} - ${fmtGanttDate(endDate)}</span>
+            </div>
+          </div>
+        </td>
+      `;
+      colIdx += span;
+    } else {
+      let classes = 'gantt-cell';
+      if (colIdx > 0 && cols[colIdx - 1].headerLabel !== c.headerLabel) classes += ' gantt-month-divider';
+      
+      html += `<td class="${classes}"></td>`;
+      colIdx++;
+    }
+  }
+  return html;
+}
+
+/* ── VIEW RENDERING PIPELINE ── */
+function renderAll() {
+  if (currentIdx === -1 || projects.length === 0) return;
+  
+  const p = projects[currentIdx];
+  
+  // Render Metadata Subtitle
+  document.getElementById('project-meta-summary').innerHTML = `
+    <span>KOM: <strong style="color:var(--text); font-weight:500;">${p.kom || '—'}</strong></span>
+    <span style="color:var(--border2)">|</span>
+    <span>Owner: <strong style="color:var(--text); font-weight:500;">${p.owner || '—'}</strong></span>
+    <span style="color:var(--border2)">|</span>
+    <span>Category: <strong style="color:var(--text); font-weight:500;">${p.category || 'MM'}</strong></span>
+    <span style="color:var(--border2)">|</span>
+    <span>PO: <strong style="color:var(--text); font-weight:500;">${fmt(p.ps)} → ${fmt(p.pe)}</strong></span>
+    <span style="color:var(--border2)">|</span>
+    <span>Actual: <strong style="color:var(--text); font-weight:500;">${fmt(p.as)} → ${fmt(p.ae)}</strong></span>
+  `;
+  
+  renderKPIs();
+  renderGantt();
+}
+
+function renderKPIs() {
+  const p = projects[currentIdx];
+  if (!p.milestones) p.milestones = {};
+  
+  let planReq = 0;
+  let actDuration = 0;
+  let delayDays = 0;
+  let completedTasks = 0;
+  let totalTasks = 0;
+  
+  DEPTS.forEach(d => {
+    d.items.forEach(item => {
+      const m = p.milestones[`${d.dept}__${item.sr}`] || {};
+      const req = daysBetween(m.cs, m.ce);
+      const act = daysBetween(m.as, m.ae);
+      
+      if (req !== null) planReq += req;
+      if (act !== null) {
+        actDuration += act;
+        completedTasks++;
+      }
+      if (req !== null && act !== null) {
+        delayDays += daysBetween(m.ce, m.ae);
+      }
+      totalTasks++;
+    });
+  });
+  
+  document.getElementById('kpi-plan-req').textContent = `${planReq}d`;
+  document.getElementById('kpi-actual').textContent = `${actDuration}d`;
+  
+  const delayEl = document.getElementById('kpi-delay');
+  delayEl.textContent = `${delayDays > 0 ? '+' : ''}${delayDays} days`;
+  delayEl.className = 'kpi-val ' + (delayDays > 0 ? 'danger' : delayDays < 0 ? 'ok' : '');
+  
+  // Calculate completion percentage
+  const pct = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+  document.getElementById('kpi-progress-pct').textContent = `${pct}% (${completedTasks}/${totalTasks})`;
+  document.getElementById('kpi-progress-fill').style.width = `${pct}%`;
+}
+
+function renderGantt() {
+  const p = projects[currentIdx];
+  if (!p) return;
+  
+  const { minDate, maxDate } = getProjectDateRange(p);
+  const cols = getGanttColumns(minDate, maxDate, currentScale);
+  
+  // Group headers based on scale
+  const headerGroups = [];
+  cols.forEach(c => {
+    const last = headerGroups[headerGroups.length - 1];
+    if (last && last.label === c.headerLabel) {
+      last.span++;
+    } else {
+      headerGroups.push({ label: c.headerLabel, span: 1 });
+    }
+  });
+
+  // Inject Dynamic Colgroup inside table
+  let colgroupHtml = `
+    <col style="width: 100px;">
+    <col style="width: 40px;">
+    <col style="width: 250px;">
+    <col style="width: 90px;">
+    <col style="width: 90px;">
+    <col style="width: 90px;">
+    <col style="width: 90px;">
+    <col style="width: 65px;">
+  `;
+  cols.forEach(() => {
+    colgroupHtml += `<col style="width: 28px;">`;
+  });
+  document.getElementById('gantt-colgroup').innerHTML = colgroupHtml;
+
+  const fixDate = d => d ? fmtGanttDate(d) : '<span style="color:var(--text3); opacity:0.6;">—</span>';
+
+  // 1. GENERATE THEAD
+  let headHtml = `
+    <tr>
+      <th colspan="3" class="sticky-col-1-3" style="text-align: left; font-size:12px; font-weight:600; color:var(--text); background: var(--bg2);">Milestones</th>
+      <th colspan="2" style="background: var(--bg2);">PO Timeline</th>
+      <th colspan="2" style="background: var(--bg2);">Actual Duration</th>
+      <th style="background: var(--bg2);">Type</th>
+  `;
+  headerGroups.forEach(hg => {
+    headHtml += `<th colspan="${hg.span}" class="gantt-month-divider">${hg.label}</th>`;
+  });
+  headHtml += `</tr>`;
+
+  headHtml += `
+    <tr>
+      <th class="sticky-col-1" style="text-align: left;">Dept.</th>
+      <th class="sticky-col-2">Sr.</th>
+      <th class="sticky-col-3" style="text-align: left;">Descriptions</th>
+      <th>Plan Start</th>
+      <th>Plan End</th>
+      <th>Act. Start</th>
+      <th>Act. End</th>
+      <th>Type</th>
+  `;
+  cols.forEach((c, idx) => {
+    const isHoliday = c.isRedHoliday ? 'color: var(--red-text); font-weight: bold;' : '';
+    const isDividerClass = (idx > 0 && cols[idx - 1].headerLabel !== c.headerLabel) ? ' gantt-month-divider' : '';
+    headHtml += `<th class="gantt-col-header${isDividerClass}" style="${isHoliday}">${c.label}</th>`;
+  });
+  headHtml += `</tr>`;
+
+  document.getElementById('gantt-head').innerHTML = headHtml;
+
+  // 2. GENERATE TBODY
+  let bodyHtml = '';
+  
+  DEPTS.forEach(d => {
+    const isDeptVisible = visibleDepts.has(d.dept);
+    
+    // Filter items based on active search text
+    const filteredItems = d.items.filter(item => {
+      const m = (p.milestones || {})[`${d.dept}__${item.sr}`] || {};
+      const descMatch = item.desc.toLowerCase().includes(activeSearch);
+      const deptMatch = d.dept.toLowerCase().includes(activeSearch);
+      return descMatch || deptMatch;
+    });
+
+    if (filteredItems.length === 0 || !isDeptVisible) {
+      return; // Skip collapsed/hidden departments
+    }
+    
+    filteredItems.forEach((item, ii) => {
+      const key = `${d.dept}__${item.sr}`;
+      const m = (p.milestones || {})[key] || {};
+
+      // Plan Row
+      bodyHtml += `<tr>`;
+      if (ii === 0) {
+        bodyHtml += `<td rowspan="${filteredItems.length * 2}" class="sticky-col-1" style="font-weight: 600; color: var(--text2); vertical-align: top; padding-top: 10px; border-left: 1px solid var(--border);">${d.dept}</td>`;
+      }
+      bodyHtml += `
+        <td rowspan="2" class="sticky-col-2" style="color: var(--text3); vertical-align: top; padding-top: 10px; text-align: center;">${item.sr}</td>
+        <td rowspan="2" class="sticky-col-3" style="vertical-align: top; padding-top: 10px; font-weight: 500; white-space: normal;">${item.desc}</td>
+        <td rowspan="2" style="vertical-align: top; padding-top: 10px; font-size:10px;">${fixDate(m.cs)}</td>
+        <td rowspan="2" style="vertical-align: top; padding-top: 10px; font-size:10px;">${fixDate(m.ce)}</td>
+        <td rowspan="2" style="vertical-align: top; padding-top: 10px; font-size:10px;">${fixDate(m.as)}</td>
+        <td rowspan="2" style="vertical-align: top; padding-top: 10px; font-size:10px;">${fixDate(m.ae)}</td>
+        <td style="font-size: 9px; color: var(--text3); text-transform: uppercase; font-weight: 600; padding: 4px 6px;">Plan</td>
+      `;
+      bodyHtml += renderGanttRowCells(cols, m.cs, m.ce, 'gantt-bar-plan', 'Plan', d.dept);
+      bodyHtml += `</tr>`;
+
+      // Actual Row
+      bodyHtml += `
+        <tr>
+          <td style="font-size: 9px; color: var(--text3); text-transform: uppercase; font-weight: 600; padding: 4px 6px;">Act.</td>
+      `;
+      bodyHtml += renderGanttRowCells(cols, m.as, m.ae, 'gantt-bar-actual', 'Actual', d.dept);
+      bodyHtml += `</tr>`;
+    });
+  });
+
+  if (!bodyHtml) {
+    bodyHtml = `<tr><td colspan="${8 + cols.length}" style="text-align:center; padding: 3rem; color: var(--text3); font-size:14px;"><i class="ti ti-search-off" style="font-size:24px; display:block; margin-bottom:8px;"></i>No milestones match your search filters.</td></tr>`;
+  }
+
+  document.getElementById('gantt-body').innerHTML = bodyHtml;
+}
+
+/* ── AUTO SCROLLER ── */
+function scrollToActiveRange() {
+  const timelineScroll = document.getElementById('timeline-scroll-area');
+  if (!timelineScroll) return;
+  
+  // Find first spanned cell or bar wrapper in the grid
+  const bar = timelineScroll.querySelector('.gantt-bar-wrapper');
+  if (bar) {
+    // Scroll so that the bar is visible, centering it slightly
+    const offset = bar.offsetLeft - 320; // account for sticky column offset
+    timelineScroll.scrollTo({ left: Math.max(0, offset), behavior: 'smooth' });
+  } else {
+    // Scroll to middle of timeline by default
+    const center = (timelineScroll.scrollWidth - timelineScroll.clientWidth) / 2;
+    timelineScroll.scrollTo({ left: center, behavior: 'smooth' });
+  }
+}
+
+/* ── EXPORTS (STANDALONE FULL TIMELINE EXPORTS) ── */
+function toggleDropdown(id, event) {
+  event.stopPropagation();
+  document.querySelectorAll('.dropdown-menu').forEach(el => {
+    if (el.id !== id) el.classList.remove('show');
+  });
+  const menu = document.getElementById(id);
+  if (menu) {
+    menu.classList.toggle('show');
+  }
+}
+
+document.addEventListener('click', e => {
+  if (!e.target.closest('.dropdown')) {
+    document.querySelectorAll('.dropdown-menu').forEach(menu => menu.classList.remove('show'));
+  }
+});
+
+async function exportChecklistExcel() {
+  const p = projects[currentIdx];
+  if (!p) return;
+
+  const workbook = new ExcelJS.Workbook();
+  const sheet = workbook.addWorksheet('Checklist');
+
+  // Set widths for 12 columns
+  sheet.getColumn(1).width = 18;  // Dept.
+  sheet.getColumn(2).width = 8;   // Sr.No.
+  sheet.getColumn(3).width = 45;  // Descriptions
+  sheet.getColumn(4).width = 20;  // Commited Start Date
+  sheet.getColumn(5).width = 20;  // Commited End Date
+  sheet.getColumn(6).width = 18;  // Actual Start date
+  sheet.getColumn(7).width = 18;  // Actual End Date
+  sheet.getColumn(8).width = 14;  // Require Day
+  sheet.getColumn(9).width = 14;  // Actual Day
+  sheet.getColumn(10).width = 14; // Delay Days
+  sheet.getColumn(11).width = 16; // OTD (%)
+  sheet.getColumn(12).width = 15; // Sign
+
+  const fixDate = d => (d && d !== '—') ? fmtGanttDate(d) : '—';
+  const fixVal = v => (v !== null && v !== undefined && v !== '') ? v : '—';
+
+  // Styles Definitions
+  const creamFill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFF2CC' } }; // Light Cream
+  const goldFill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFD966' } };  // Gold
+  const greenFill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFA9D08E' } }; // Light Green
+  const yellowFill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFE599' } }; // Yellow
+  const redFill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFF0000' } };    // Red
+  const grayFill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFEAEAEA' } };   // Gray
+
+  const styleCell = (cell, text, fill, bold = true, color = 'FF000000', size = 9, wrapText = true) => {
+    cell.value = text;
+    cell.fill = fill;
+    cell.font = { name: 'Calibri', bold, size, color: { argb: color } };
+    cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText };
+  };
+
+  // Title Row 1
+  sheet.mergeCells(1, 1, 1, 12);
+  const companyCell = sheet.getCell(1, 1);
+  companyCell.value = 'TECHNOSHELL AUTOMATIONS PVT LTD';
+  companyCell.fill = creamFill;
+  companyCell.font = { name: 'Calibri', size: 16, bold: true, color: { argb: 'FF000000' } };
+  companyCell.alignment = { horizontal: 'center', vertical: 'middle' };
+  sheet.getRow(1).height = 32;
+
+  // Title Row 2
+  sheet.mergeCells(2, 1, 2, 12);
+  const checklistCell = sheet.getCell(2, 1);
+  checklistCell.value = 'Checklist For Project Milestone';
+  checklistCell.fill = creamFill;
+  checklistCell.font = { name: 'Calibri', size: 12, bold: true, color: { argb: 'FF000000' } };
+  checklistCell.alignment = { horizontal: 'center', vertical: 'middle' };
+  sheet.getRow(2).height = 24;
+
+  // Metadata Row 3 (Labels & PO Headers)
+  sheet.mergeCells(3, 1, 3, 2);
+  const komLabelCell = sheet.getCell(3, 1);
+  komLabelCell.value = `KOM No: ${p.kom || '—'}`;
+  komLabelCell.fill = creamFill;
+  komLabelCell.font = { name: 'Calibri', bold: true, size: 10 };
+  komLabelCell.alignment = { horizontal: 'left', vertical: 'middle' };
+
+  const nameLabelCell = sheet.getCell(3, 3);
+  nameLabelCell.value = `Project Name: ${p.name || '—'} | Category: ${p.category || 'MM'}`;
+  nameLabelCell.fill = creamFill;
+  nameLabelCell.font = { name: 'Calibri', bold: true, size: 10 };
+  nameLabelCell.alignment = { horizontal: 'left', vertical: 'middle' };
+
+  styleCell(sheet.getCell(3, 4), 'Project Start Date as per PO', goldFill, true, 'FF000000', 9, true);
+  styleCell(sheet.getCell(3, 5), 'Project End date as per PO', goldFill, true, 'FF000000', 9, true);
+  styleCell(sheet.getCell(3, 6), 'Actual Start Date', greenFill, true, 'FF000000', 9, true);
+  styleCell(sheet.getCell(3, 7), 'Actual End Date', greenFill, true, 'FF000000', 9, true);
+  styleCell(sheet.getCell(3, 8), 'Required Days', yellowFill, true, 'FF000000', 9, false);
+  styleCell(sheet.getCell(3, 9), 'Actual Days', yellowFill, true, 'FF000000', 9, false);
+  styleCell(sheet.getCell(3, 10), 'Total Delay Days', redFill, true, 'FFFFFFFF', 9, false);
+  styleCell(sheet.getCell(3, 11), 'OTD (%)', goldFill, true, 'FF000000', 9, false);
+  styleCell(sheet.getCell(3, 12), 'Sign', goldFill, true, 'FF000000', 10, false);
+  sheet.getRow(3).height = 25;
+
+  // Metadata Row 4 (Values)
+  sheet.mergeCells(4, 1, 4, 2);
+  const ownerLabelCell = sheet.getCell(4, 1);
+  ownerLabelCell.value = `Project Owner: ${p.owner || '—'}`;
+  ownerLabelCell.fill = creamFill;
+  ownerLabelCell.font = { name: 'Calibri', bold: true, size: 10 };
+  ownerLabelCell.alignment = { horizontal: 'left', vertical: 'middle' };
+
+  const ioLabelCell = sheet.getCell(4, 3);
+  ioLabelCell.value = `IO: ${p.id || '—'}`;
+  ioLabelCell.fill = creamFill;
+  ioLabelCell.font = { name: 'Calibri', bold: true, size: 10 };
+  ioLabelCell.alignment = { horizontal: 'left', vertical: 'middle' };
+
+  const poReq = daysBetween(p.ps, p.pe);
+  const poActual = daysBetween(p.ps, p.ae || null);
+  const poDelay = (poReq !== null && poActual !== null) ? poActual - poReq : null;
+  const projectOtd = getOtd(poReq, poActual);
+  let projectOtdStr = '—';
+  if (projectOtd.pct !== null) {
+    projectOtdStr = `${projectOtd.text} (${projectOtd.pct}%)`;
+  }
+
+  styleCell(sheet.getCell(4, 4), fixDate(p.ps), goldFill, false);
+  styleCell(sheet.getCell(4, 5), fixDate(p.pe), goldFill, false);
+  styleCell(sheet.getCell(4, 6), fixDate(p.as), greenFill, false);
+  styleCell(sheet.getCell(4, 7), fixDate(p.ae), greenFill, false);
+  styleCell(sheet.getCell(4, 8), poReq !== null ? poReq : '0', yellowFill, true);
+  styleCell(sheet.getCell(4, 9), poActual !== null ? poActual : '0', yellowFill, true);
+  styleCell(sheet.getCell(4, 10), poDelay !== null ? poDelay : '0', redFill, true, 'FFFFFFFF');
+  styleCell(sheet.getCell(4, 11), projectOtdStr, goldFill, true);
+  styleCell(sheet.getCell(4, 12), '', goldFill, false); // empty under Sign label
+  sheet.getRow(4).height = 25;
+
+  // Row 5: Column Headers
+  const colHeaders = [
+    'Dept.',
+    'Sr.No.',
+    'Descriptions',
+    'Committed Start Date',
+    'Committed End Date',
+    'Actual Start date',
+    'Actual End Date',
+    'Require Day',
+    'Actual Day',
+    'Delay Days',
+    'OTD (%)',
+    'Sign'
+  ];
+  colHeaders.forEach((ch, idx) => {
+    const cell = sheet.getCell(5, idx + 1);
+    cell.value = ch;
+    cell.font = { name: 'Calibri', bold: true, color: { argb: 'FF000000' } };
+    cell.fill = grayFill;
+    cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+  });
+  sheet.getRow(5).height = 25;
+
+  let rowIdx = 6;
+  let tReq = 0, tAct = 0, tDelay = 0;
+
+  DEPTS.forEach(d => {
+    if (!visibleDepts.has(d.dept)) return;
+
+    const filteredItems = d.items.filter(item => {
+      const descMatch = item.desc.toLowerCase().includes(activeSearch);
+      const deptMatch = d.dept.toLowerCase().includes(activeSearch);
+      return descMatch || deptMatch;
+    });
+
+    if (filteredItems.length === 0) return;
+
+    const startRow = rowIdx;
+    filteredItems.forEach(item => {
+      const key = `${d.dept}__${item.sr}`;
+      const m = p.milestones[key] || {};
+      const req = daysBetween(m.cs, m.ce);
+      const act = daysBetween(m.as, m.ae);
+      const delay = (act !== null && req !== null) ? daysBetween(m.ce, m.ae) : null;
+
+      if (req !== null) tReq += req;
+      if (act !== null) tAct += act;
+      if (delay !== null) tDelay += delay;
+
+      const otd = getOtd(req, act);
+      let otdStr = '—';
+      if (m.as && m.ae && otd.pct !== null) {
+        otdStr = `${otd.text} (${otd.pct}%)`;
+      }
+
+      sheet.getCell(`B${rowIdx}`).value = item.sr;
+      sheet.getCell(`C${rowIdx}`).value = item.desc;
+      sheet.getCell(`D${rowIdx}`).value = fixDate(m.cs);
+      sheet.getCell(`E${rowIdx}`).value = fixDate(m.ce);
+      sheet.getCell(`F${rowIdx}`).value = fixDate(m.as);
+      sheet.getCell(`G${rowIdx}`).value = fixDate(m.ae);
+      sheet.getCell(`H${rowIdx}`).value = req !== null ? req : '';
+      sheet.getCell(`I${rowIdx}`).value = act !== null ? act : '';
+      sheet.getCell(`J${rowIdx}`).value = delay !== null ? delay : '';
+      sheet.getCell(`K${rowIdx}`).value = otdStr;
+      sheet.getCell(`L${rowIdx}`).value = ''; // empty Sign space
+
+      sheet.getCell(`B${rowIdx}`).alignment = { horizontal: 'center', vertical: 'middle' };
+      sheet.getCell(`C${rowIdx}`).alignment = { horizontal: 'left', vertical: 'middle' };
+      sheet.getCell(`D${rowIdx}`).alignment = { horizontal: 'center', vertical: 'middle' };
+      sheet.getCell(`E${rowIdx}`).alignment = { horizontal: 'center', vertical: 'middle' };
+      sheet.getCell(`F${rowIdx}`).alignment = { horizontal: 'center', vertical: 'middle' };
+      sheet.getCell(`G${rowIdx}`).alignment = { horizontal: 'center', vertical: 'middle' };
+      sheet.getCell(`H${rowIdx}`).alignment = { horizontal: 'center', vertical: 'middle' };
+      sheet.getCell(`I${rowIdx}`).alignment = { horizontal: 'center', vertical: 'middle' };
+      sheet.getCell(`J${rowIdx}`).alignment = { horizontal: 'center', vertical: 'middle' };
+      sheet.getCell(`K${rowIdx}`).alignment = { horizontal: 'center', vertical: 'middle' };
+      sheet.getCell(`L${rowIdx}`).alignment = { horizontal: 'center', vertical: 'middle' };
+
+      // Set standard Calibri font for data rows
+      for (let c = 2; c <= 12; c++) {
+        sheet.getCell(rowIdx, c).font = { name: 'Calibri', size: 11 };
+      }
+
+      if (delay !== null) {
+        const delayCell = sheet.getCell(`J${rowIdx}`);
+        if (delay > 5) {
+          delayCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFCEBEB' } };
+          delayCell.font = { name: 'Calibri', color: { argb: 'FFA32D2D' }, bold: true };
+        } else if (delay < 0) {
+          delayCell.font = { name: 'Calibri', color: { argb: 'FF3B6D11' }, bold: true };
+        }
+      }
+
+      if (m.as && m.ae && otd.pct !== null) {
+        const otdCell = sheet.getCell(`K${rowIdx}`);
+        if (otd.pct >= 100) {
+          otdCell.font = { name: 'Calibri', color: { argb: 'FF3B6D11' }, bold: true };
+        } else {
+          otdCell.font = { name: 'Calibri', color: { argb: 'FFA32D2D' }, bold: true };
+        }
+      }
+
+      rowIdx++;
+    });
+
+    if (startRow < rowIdx) {
+      sheet.mergeCells(`A${startRow}:A${rowIdx - 1}`);
+      const deptCell = sheet.getCell(`A${startRow}`);
+      deptCell.value = d.dept.trim();
+      deptCell.font = { name: 'Calibri', bold: true };
+      deptCell.alignment = { horizontal: 'center', vertical: 'middle' };
+    }
+  });
+
+  // Grand Total row
+  sheet.mergeCells(rowIdx, 1, rowIdx, 7);
+  const totalLabelCell = sheet.getCell(rowIdx, 1);
+  totalLabelCell.value = 'Grand Total';
+  totalLabelCell.font = { name: 'Calibri', bold: true };
+  totalLabelCell.alignment = { horizontal: 'right', vertical: 'middle' };
+
+  const totalOtd = getOtd(tReq, tAct);
+  let totalOtdStr = '—';
+  if (totalOtd.pct !== null) {
+    totalOtdStr = `${totalOtd.text} (${totalOtd.pct}%)`;
+  }
+
+  sheet.getCell(`H${rowIdx}`).value = tReq;
+  sheet.getCell(`I${rowIdx}`).value = tAct;
+  sheet.getCell(`J${rowIdx}`).value = tDelay;
+  sheet.getCell(`K${rowIdx}`).value = totalOtdStr;
+  sheet.getCell(`L${rowIdx}`).value = ''; // empty Sign column footer cell
+
+  ['H', 'I', 'J', 'K', 'L'].forEach(colLetter => {
+    const c = sheet.getCell(`${colLetter}${rowIdx}`);
+    c.font = { name: 'Calibri', bold: true };
+    c.alignment = { horizontal: 'center', vertical: 'middle' };
+  });
+
+  const totalDelayCell = sheet.getCell(`J${rowIdx}`);
+  if (tDelay > 0) {
+    totalDelayCell.font = { name: 'Calibri', color: { argb: 'FFA32D2D' }, bold: true };
+  } else if (tDelay < 0) {
+    totalDelayCell.font = { name: 'Calibri', color: { argb: 'FF3B6D11' }, bold: true };
+  }
+
+  const totalOtdCell = sheet.getCell(`K${rowIdx}`);
+  if (totalOtd.pct !== null) {
+    if (totalOtd.pct >= 100) {
+      totalOtdCell.font = { name: 'Calibri', color: { argb: 'FF3B6D11' }, bold: true };
+    } else {
+      totalOtdCell.font = { name: 'Calibri', color: { argb: 'FFA32D2D' }, bold: true };
+    }
+  }
+
+  // Draw borders all around the table
+  const borderThin = { style: 'thin', color: { argb: 'FFCBD5E1' } };
+  for (let r = 1; r <= rowIdx; r++) {
+    for (let c = 1; c <= 12; c++) {
+      const cell = sheet.getCell(r, c);
+      cell.border = { top: borderThin, left: borderThin, bottom: borderThin, right: borderThin };
+    }
+  }
+
+  // Double underline the footer row
+  for (let c = 1; c <= 12; c++) {
+    sheet.getCell(rowIdx, c).border = {
+      top: borderThin,
+      bottom: { style: 'double', color: { argb: 'FF000000' } },
+      left: borderThin,
+      right: borderThin
+    };
+    sheet.getCell(rowIdx, c).fill = grayFill;
+  }
+  sheet.getRow(rowIdx).height = 24;
+
+  const buffer = await workbook.xlsx.writeBuffer();
+  saveAs(new Blob([buffer]), `${p.name}_Milestone_Checklist.xlsx`);
+}
+
+function exportChecklistPDF(format = 'a4') {
+  const p = projects[currentIdx];
+  if (!p) return;
+
+  const fixDate = d => (d && d !== '—') ? fmtGanttDate(d) : '—';
+  const fixVal = v => (v !== null && v !== undefined && v !== '') ? v : '—';
+
+  const poReq = daysBetween(p.ps, p.pe);
+  const poActual = daysBetween(p.ps, p.ae || null);
+  const poDelay = (poReq !== null && poActual !== null) ? poActual - poReq : null;
+  const projectOtd = getOtd(poReq, poActual);
+  let projectOtdStr = '—';
+  if (projectOtd.pct !== null) {
+    projectOtdStr = `${projectOtd.text} (${projectOtd.pct}%)`;
+  }
+
+  let html = '<style>' +
+    '.pdf-wrap { font-family: "Segoe UI", Calibri, Arial, sans-serif; width: 100%; background: #fff; padding: 15px; box-sizing: border-box; }' +
+    '.pdf-table { width: 100%; border-collapse: collapse; font-size: 8px; color: #000; table-layout: fixed; margin-top: 10px; }' +
+    '.pdf-table th, .pdf-table td { border: 1px solid #cbd5e1; padding: 5px 6px; text-align: center; font-weight: normal; word-break: break-word; }' +
+    '.pdf-table th { font-weight: bold; }' +
+    '.pdf-table tbody { page-break-inside: avoid; }' +
+    '.pdf-table tr { page-break-inside: avoid; }' +
+    '.pdf-late-row { background-color: #fcebeb !important; }' +
+    '.bg-cream { background-color: #fff2cc !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }' +
+    '.bg-gold { background-color: #ffd966 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }' +
+    '.bg-green { background-color: #a9d08e !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }' +
+    '.bg-yellow { background-color: #ffe599 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }' +
+    '.bg-red { background-color: #ff0000 !important; color: #ffffff !important; font-weight: bold !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }' +
+    '.bg-gray { background-color: #eaeaea !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }' +
+    '<\/style>' +
+    '<div class="pdf-wrap">' +
+    '<table class="pdf-table">' +
+    '<colgroup>' +
+    '<col style="width: 14%;">' +
+    '<col style="width: 4%;">' +
+    '<col style="width: 24%;">' +
+    '<col style="width: 10%;">' +
+    '<col style="width: 10%;">' +
+    '<col style="width: 10%;">' +
+    '<col style="width: 10%;">' +
+    '<col style="width: 5%;">' +
+    '<col style="width: 5%;">' +
+    '<col style="width: 5%;">' +
+    '<col style="width: 5%;">' +
+    '<col style="width: 8%;">' +
+    '</colgroup>' +
+    '<thead>' +
+    '<tr>' +
+    '<th colspan="12" class="bg-cream" style="text-align: center; font-size: 15px; font-weight: bold; padding: 8px; border-bottom: none;">TECHNOSHELL AUTOMATIONS PVT LTD</th>' +
+    '</tr>' +
+    '<tr>' +
+    '<th colspan="12" class="bg-cream" style="text-align: center; font-size: 11px; font-weight: bold; padding: 4px; border-top: none; border-bottom: 2px solid #cbd5e1;">Checklist For Project Milestone</th>' +
+    '</tr>' +
+    '<tr>' +
+    '<th colspan="2" class="bg-cream" style="text-align: left; font-weight: bold; font-size: 8.5px;">KOM No: ' + (p.kom || '—') + '</th>' +
+    '<th class="bg-cream" style="text-align: left; font-weight: bold; font-size: 8.5px;">Project Name: ' + (p.name || '—') + ' | Category: ' + (p.category || 'MM') + '</th>' +
+    '<th class="bg-gold" style="font-weight: bold;">Project Start Date as per PO</th>' +
+    '<th class="bg-gold" style="font-weight: bold;">Project End date as per PO</th>' +
+    '<th class="bg-green" style="font-weight: bold;">Actual Start Date</th>' +
+    '<th class="bg-green" style="font-weight: bold;">Actual End Date</th>' +
+    '<th class="bg-yellow" style="font-weight: bold;">Required Days</th>' +
+    '<th class="bg-yellow" style="font-weight: bold;">Actual Days</th>' +
+    '<th class="bg-red" style="color: #ffffff !important; font-weight: bold;">Total Delay Days</th>' +
+    '<th class="bg-gold" style="font-weight: bold;">OTD (%)</th>' +
+    '<th rowspan="2" class="bg-gold" style="font-weight: bold; vertical-align: middle; font-size: 9px;">Sign</th>' +
+    '</tr>' +
+    '<tr>' +
+    '<th colspan="2" class="bg-cream" style="text-align: left; font-weight: bold; font-size: 8.5px;">Project Owner: ' + (p.owner || '—') + '</th>' +
+    '<th class="bg-cream" style="text-align: left; font-weight: bold; font-size: 8.5px;">IO: ' + (p.id || '—') + '</th>' +
+    '<th class="bg-gold">' + fixDate(p.ps) + '</th>' +
+    '<th class="bg-gold">' + fixDate(p.pe) + '</th>' +
+    '<th class="bg-green">' + fixDate(p.as) + '</th>' +
+    '<th class="bg-green">' + fixDate(p.ae) + '</th>' +
+    '<th class="bg-yellow" style="font-weight: bold;">' + fixVal(poReq) + '</th>' +
+    '<th class="bg-yellow" style="font-weight: bold;">' + fixVal(poActual) + '</th>' +
+    '<th class="bg-red" style="color: #ffffff !important;">' + fixVal(poDelay) + '</th>' +
+    '<th class="bg-gold" style="font-weight: bold; color: ' + (projectOtd.pct >= 100 ? '#3b6d11' : projectOtd.pct !== null ? '#a32d2d' : 'inherit') + ';">' + fixVal(projectOtdStr) + '</th>' +
+    '</tr>' +
+    '<tr class="bg-gray" style="font-weight: bold;">' +
+    '<th>Dept.</th>' +
+    '<th>Sr.No.</th>' +
+    '<th style="text-align: left;">Descriptions</th>' +
+    '<th>Committed Start Date</th>' +
+    '<th>Committed End Date</th>' +
+    '<th>Actual Start date</th>' +
+    '<th>Actual End Date</th>' +
+    '<th>Require Day</th>' +
+    '<th>Actual Day</th>' +
+    '<th>Delay Days</th>' +
+    '<th>OTD (%)</th>' +
+    '<th>Sign</th>' +
+    '</tr>' +
+    '</thead>' +
+    '<tbody>';
+
+  let tReq = 0, tAct = 0, tDelay = 0;
+  let hasVisibleData = false;
+
+  DEPTS.forEach(d => {
+    if (!visibleDepts.has(d.dept)) return;
+
+    const filteredItems = d.items.filter(item => {
+      const descMatch = item.desc.toLowerCase().includes(activeSearch);
+      const deptMatch = d.dept.toLowerCase().includes(activeSearch);
+      return descMatch || deptMatch;
+    });
+
+    if (filteredItems.length === 0) return;
+    hasVisibleData = true;
+
+    filteredItems.forEach((item, ii) => {
+      const key = `${d.dept}__${item.sr}`;
+      const m = p.milestones[key] || {};
+      const req = daysBetween(m.cs, m.ce);
+      const act = daysBetween(m.as, m.ae);
+      const delay = (act !== null && req !== null) ? daysBetween(m.ce, m.ae) : null;
+
+      if (req !== null) tReq += req;
+      if (act !== null) tAct += act;
+      if (delay !== null) tDelay += delay;
+
+      const rowClass = (act !== null && delay > 5) ? ' class="pdf-late-row"' : '';
+      const otd = getOtd(req, act);
+      let otdStr = '—';
+      if (m.as && m.ae && otd.pct !== null) {
+        otdStr = `${otd.text} (${otd.pct}%)`;
+      }
+
+      html += '<tr' + rowClass + '>';
+      if (ii === 0) {
+        html += '<td rowspan="' + filteredItems.length + '" style="font-weight: bold; background-color: #fafafa; vertical-align: middle;">' + d.dept.trim() + '</td>';
+      }
+      html += '<td>' + item.sr + '</td>' +
+        '<td style="text-align: left; font-weight: 500;">' + item.desc + '</td>' +
+        '<td>' + fixDate(m.cs) + '</td>' +
+        '<td>' + fixDate(m.ce) + '</td>' +
+        '<td>' + fixDate(m.as) + '</td>' +
+        '<td>' + fixDate(m.ae) + '</td>' +
+        '<td>' + (req !== null ? req : '') + '</td>' +
+        '<td>' + (act !== null ? act : '') + '</td>' +
+        '<td style="font-weight: bold; color: ' + (delay > 0 ? '#a32d2d' : delay < 0 ? '#3b6d11' : 'inherit') + ';">' + (delay !== null ? delay : '') + '</td>' +
+        '<td style="font-weight: bold; color: ' + (otd.pct >= 100 ? '#3b6d11' : otd.pct !== null ? '#a32d2d' : 'inherit') + ';">' + otdStr + '</td>' +
+        '<td></td>' + // Empty Sign column
+        '</tr>';
+    });
+  });
+
+  if (!hasVisibleData) {
+    html += '<tr><td colspan="12" style="text-align:center; padding: 20px; color: #94a3b8;">No milestones match your search filters.</td></tr>';
+  }
+
+  const totalOtd = getOtd(tReq, tAct);
+  let totalOtdStr = '—';
+  if (totalOtd.pct !== null) {
+    totalOtdStr = `${totalOtd.text} (${totalOtd.pct}%)`;
+  }
+
+  html += '</tbody>' +
+    '<tfoot>' +
+    '<tr class="bg-gray" style="font-weight: bold;">' +
+    '<td colspan="7" style="text-align: right; padding-right: 15px;">Grand Total</td>' +
+    '<td>' + tReq + '</td>' +
+    '<td>' + tAct + '</td>' +
+    '<td style="color: ' + (tDelay > 0 ? '#a32d2d' : tDelay < 0 ? '#3b6d11' : 'inherit') + ';">' + tDelay + '</td>' +
+    '<td style="color: ' + (totalOtd.pct >= 100 ? '#3b6d11' : totalOtd.pct !== null ? '#a32d2d' : 'inherit') + ';">' + totalOtdStr + '</td>' +
+    '<td></td>' + // Empty Sign cell in footer
+    '</tr>' +
+    '</tfoot>' +
+    '</table></div>';
+
+  const container = document.createElement('div');
+  container.innerHTML = html;
+
+  const opt = {
+    margin:       [0.3, 0.3, 0.3, 0.3],
+    filename:     `${p.name}_Milestone_Checklist.pdf`,
+    image:        { type: 'jpeg', quality: 0.98 },
+    html2canvas:  { scale: 2.5, useCORS: true },
+    jsPDF:        { unit: 'in', format: format, orientation: 'landscape' },
+    pagebreak:    { mode: ['css', 'legacy'] }
+  };
+
+  html2pdf().set(opt).from(container).save();
+}
+
+async function exportGanttExcel() {
+  const p = projects[currentIdx];
+
+  const DEPT_EXCEL_COLORS = {
+    'Sales': { plan: 'FFF43F5E', actual: 'FFFCA5A5' },
+    'Design': { plan: 'FF8B5CF6', actual: 'FFC7D2FE' },
+    'Electrical-B/T BOM': { plan: 'FF10B981', actual: 'FFA7F3D0' },
+    'Kitting Store': { plan: 'FFD97706', actual: 'FFFDE68A' },
+    'Purchase-B/T Materials': { plan: 'FF14B8A6', actual: 'FF99F6E4' },
+    'PPC': { plan: 'FF6366F1', actual: 'FFC7D2FE' },
+    'Purchase- raw material': { plan: 'FF0EA5E9', actual: 'FFBAE6FD' },
+    'PPC ': { plan: 'FF6366F1', actual: 'FFC7D2FE' },
+    'Production': { plan: 'FFF97316', actual: 'FFFED7AA' },
+    'Dies & Blocks': { plan: 'FFB45309', actual: 'FFFDE68A' },
+    'Kitting Store ': { plan: 'FFD97706', actual: 'FFFDE68A' },
+    'Electrical- drawings': { plan: 'FF10B981', actual: 'FFA7F3D0' },
+    'Assembly': { plan: 'FFD946EF', actual: 'FFF5D0FE' },
+    'Electrical & Software': { plan: 'FF10B981', actual: 'FFA7F3D0' },
+    'Software': { plan: 'FF64748B', actual: 'FFE2E8F0' },
+    'T&T': { plan: 'FF0EA5E9', actual: 'FFBAE6FD' },
+    'I-FAT': { plan: 'FFA855F7', actual: 'FFE9D5FF' },
+    'C-FAT': { plan: 'FFEC4899', actual: 'FFFBCFE8' }
+  };
+
+  const { minDate, maxDate } = getProjectDateRange(p);
+  const cols = getGanttColumns(minDate, maxDate, currentScale);
+  
+  const headerGroups = [];
+  cols.forEach(c => {
+    const last = headerGroups[headerGroups.length - 1];
+    if (last && last.label === c.headerLabel) {
+      last.span++;
+    } else {
+      headerGroups.push({ label: c.headerLabel, span: 1 });
+    }
+  });
+
+  const workbook = new ExcelJS.Workbook();
+  const sheet = workbook.addWorksheet('Timeline View');
+
+  // Set widths
+  sheet.getColumn(1).width = 15; // Dept
+  sheet.getColumn(2).width = 6;  // Sr
+  sheet.getColumn(3).width = 35; // Description
+  sheet.getColumn(4).width = 14; // Plan Start
+  sheet.getColumn(5).width = 14; // Plan End
+  sheet.getColumn(6).width = 14; // Actual Start
+  sheet.getColumn(7).width = 14; // Actual End
+  sheet.getColumn(8).width = 10; // Type
+  for (let i = 0; i < cols.length; i++) {
+    sheet.getColumn(9 + i).width = 4.5;
+  }
+
+  // Row 1: Title
+  sheet.mergeCells(1, 1, 1, 8 + cols.length);
+  const titleCell = sheet.getCell(1, 1);
+  titleCell.value = `Milestone Timeline - ${p.name}`;
+  titleCell.font = { name: 'Segoe UI', size: 16, bold: true, color: { argb: 'FFFFFFFF' } };
+  titleCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E3A8A' } };
+  titleCell.alignment = { horizontal: 'center', vertical: 'middle' };
+  sheet.getRow(1).height = 40;
+
+  // Row 2: Metadata row + Month headers
+  sheet.mergeCells(2, 1, 2, 3);
+  sheet.getCell(2, 1).value = `KOM No: ${p.kom || '—'}${p.owner ? ` | Owner: ${p.owner}` : ''}`;
+  sheet.getCell(2, 1).font = { bold: true };
+  sheet.getCell(2, 1).alignment = { horizontal: 'left', vertical: 'middle' };
+
+  const lightBlueFill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFEBF5FF' } };
+  sheet.getCell(2, 4).value = 'Plan Start';
+  sheet.getCell(2, 4).fill = lightBlueFill;
+  sheet.getCell(2, 4).font = { bold: true };
+  sheet.getCell(2, 4).alignment = { horizontal: 'center' };
+
+  sheet.getCell(2, 5).value = 'Plan End';
+  sheet.getCell(2, 5).fill = lightBlueFill;
+  sheet.getCell(2, 5).font = { bold: true };
+  sheet.getCell(2, 5).alignment = { horizontal: 'center' };
+
+  const lightGreenFill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF0FDF4' } };
+  sheet.getCell(2, 6).value = 'Actual Start';
+  sheet.getCell(2, 6).fill = lightGreenFill;
+  sheet.getCell(2, 6).font = { bold: true };
+  sheet.getCell(2, 6).alignment = { horizontal: 'center' };
+
+  sheet.getCell(2, 7).value = 'Actual End';
+  sheet.getCell(2, 7).fill = lightGreenFill;
+  sheet.getCell(2, 7).font = { bold: true };
+  sheet.getCell(2, 7).alignment = { horizontal: 'center' };
+  
+  sheet.getCell(2, 8).value = '';
+
+  let colIdx = 9;
+  headerGroups.forEach(hg => {
+    sheet.mergeCells(2, colIdx, 2, colIdx + hg.span - 1);
+    const mCell = sheet.getCell(2, colIdx);
+    mCell.value = hg.label;
+    mCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF16A34A' } }; // Green accent
+    mCell.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+    mCell.alignment = { horizontal: 'center', vertical: 'middle' };
+    colIdx += hg.span;
+  });
+  sheet.getRow(2).height = 25;
+
+  // Row 3: Metadata values + Day values
+  sheet.mergeCells(3, 1, 3, 3);
+  sheet.getCell(3, 1).value = `PO Timeline: ${fmtGanttDate(p.ps)} to ${fmtGanttDate(p.pe)}`;
+  sheet.getCell(3, 1).font = { size: 10 };
+  sheet.getCell(3, 1).alignment = { horizontal: 'left', vertical: 'middle' };
+
+  sheet.getCell(3, 4).value = fmtGanttDate(p.ps);
+  sheet.getCell(3, 4).alignment = { horizontal: 'center' };
+  sheet.getCell(3, 5).value = fmtGanttDate(p.pe);
+  sheet.getCell(3, 5).alignment = { horizontal: 'center' };
+  sheet.getCell(3, 6).value = fmtGanttDate(p.as);
+  sheet.getCell(3, 6).alignment = { horizontal: 'center' };
+  sheet.getCell(3, 7).value = fmtGanttDate(p.ae);
+  sheet.getCell(3, 7).alignment = { horizontal: 'center' };
+  sheet.getCell(3, 8).value = '';
+
+  cols.forEach((c, idx) => {
+    const dCell = sheet.getCell(3, 9 + idx);
+    dCell.value = c.label;
+    dCell.font = { bold: true, size: 9 };
+    dCell.alignment = { horizontal: 'center', vertical: 'middle' };
+    if (c.isRedHoliday) {
+      dCell.font = { bold: true, color: { argb: 'FFFF0000' } };
+    }
+  });
+  sheet.getRow(3).height = 20;
+
+  // Row 4: Column Headers
+  const colHeaders = ['Department', 'Sr.', 'Milestone Description', 'Plan Start', 'Plan End', 'Actual Start', 'Actual End', 'Type'];
+  colHeaders.forEach((ch, idx) => {
+    const cell = sheet.getCell(4, idx + 1);
+    cell.value = ch;
+    cell.font = { bold: true, color: { argb: 'FF334155' } };
+    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } };
+    cell.alignment = { horizontal: 'center', vertical: 'middle' };
+  });
+  for (let idx = 0; idx < cols.length; idx++) {
+    sheet.getCell(4, 9 + idx).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } };
+  }
+  sheet.getRow(4).height = 22;
+
+  // Write milestones rows
+  let rowIdx = 5;
+  DEPTS.forEach(d => {
+    if (!visibleDepts.has(d.dept)) return;
+
+    // Filter items based on active search text
+    const filteredItems = d.items.filter(item => {
+      const descMatch = item.desc.toLowerCase().includes(activeSearch);
+      const deptMatch = d.dept.toLowerCase().includes(activeSearch);
+      return descMatch || deptMatch;
+    });
+
+    if (filteredItems.length === 0) return;
+
+    const startRow = rowIdx;
+    let visibleItemsCount = 0;
+    
+    filteredItems.forEach(item => {
+      const key = `${d.dept}__${item.sr}`;
+      const m = p.milestones[key] || {};
+      const colors = DEPT_EXCEL_COLORS[d.dept] || { plan: 'FFBFDBFE', actual: 'FFA7F3D0' };
+      
+      visibleItemsCount++;
+
+      // PLAN ROW
+      sheet.getCell(`B${rowIdx}`).value = item.sr;
+      sheet.getCell(`C${rowIdx}`).value = item.desc;
+      sheet.getCell(`D${rowIdx}`).value = fmtGanttDate(m.cs);
+      sheet.getCell(`E${rowIdx}`).value = fmtGanttDate(m.ce);
+      sheet.getCell(`F${rowIdx}`).value = fmtGanttDate(m.as);
+      sheet.getCell(`G${rowIdx}`).value = fmtGanttDate(m.ae);
+      sheet.getCell(`H${rowIdx}`).value = 'Plan';
+      sheet.getCell(`H${rowIdx}`).font = { bold: true, size: 8 };
+
+      const planIndices = [];
+      cols.forEach((c, idx) => {
+        if (rangeOverlaps(m.cs, m.ce, c.startStr, c.endStr)) {
+          planIndices.push(idx);
+        }
+      });
+      if (planIndices.length > 0) {
+        const startCol = 9 + planIndices[0];
+        const endCol = 9 + planIndices[planIndices.length - 1];
+        if (startCol === endCol) {
+          const cell = sheet.getCell(rowIdx, startCol);
+          cell.value = d.dept;
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: colors.plan } };
+          cell.font = { name: 'Calibri', bold: true, size: 7.5, color: { argb: 'FFFFFFFF' } };
+          cell.alignment = { horizontal: 'center', vertical: 'middle' };
+        } else {
+          sheet.mergeCells(rowIdx, startCol, rowIdx, endCol);
+          const cell = sheet.getCell(rowIdx, startCol);
+          cell.value = d.dept;
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: colors.plan } };
+          cell.font = { name: 'Calibri', bold: true, size: 7.5, color: { argb: 'FFFFFFFF' } };
+          cell.alignment = { horizontal: 'center', vertical: 'middle' };
+        }
+      }
+      rowIdx++;
+
+      // ACTUAL ROW
+      sheet.getCell(`H${rowIdx}`).value = 'Actual';
+      sheet.getCell(`H${rowIdx}`).font = { bold: true, size: 8 };
+
+      const actIndices = [];
+      cols.forEach((c, idx) => {
+        if (rangeOverlaps(m.as, m.ae, c.startStr, c.endStr)) {
+          actIndices.push(idx);
+        }
+      });
+      if (actIndices.length > 0) {
+        const startCol = 9 + actIndices[0];
+        const endCol = 9 + actIndices[actIndices.length - 1];
+        if (startCol === endCol) {
+          const cell = sheet.getCell(rowIdx, startCol);
+          cell.value = d.dept;
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: colors.actual } };
+          cell.font = { name: 'Calibri', bold: true, size: 7.5, color: { argb: 'FF0F172A' } };
+          cell.alignment = { horizontal: 'center', vertical: 'middle' };
+        } else {
+          sheet.mergeCells(rowIdx, startCol, rowIdx, endCol);
+          const cell = sheet.getCell(rowIdx, startCol);
+          cell.value = d.dept;
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: colors.actual } };
+          cell.font = { name: 'Calibri', bold: true, size: 7.5, color: { argb: 'FF0F172A' } };
+          cell.alignment = { horizontal: 'center', vertical: 'middle' };
+        }
+      }
+      
+      // Merge cells across two rows per milestone
+      sheet.mergeCells(`B${rowIdx-1}:B${rowIdx}`);
+      sheet.mergeCells(`C${rowIdx-1}:C${rowIdx}`);
+      sheet.mergeCells(`D${rowIdx-1}:D${rowIdx}`);
+      sheet.mergeCells(`E${rowIdx-1}:E${rowIdx}`);
+      sheet.mergeCells(`F${rowIdx-1}:F${rowIdx}`);
+      sheet.mergeCells(`G${rowIdx-1}:G${rowIdx}`);
+
+      ['B','C','D','E','F','G'].forEach(col => {
+        sheet.getCell(`${col}${rowIdx-1}`).alignment = { horizontal: col === 'C' ? 'left' : 'center', vertical: 'middle' };
+      });
+
+      rowIdx++;
+    });
+
+    if (visibleItemsCount > 0) {
+      sheet.mergeCells(`A${startRow}:A${rowIdx-1}`);
+      const deptCell = sheet.getCell(`A${startRow}`);
+      deptCell.value = d.dept;
+      deptCell.font = { bold: true, color: { argb: 'FF1E293B' } };
+      deptCell.alignment = { horizontal: 'center', vertical: 'middle' };
+    }
+  });
+
+  if (rowIdx === 5) {
+    sheet.mergeCells(5, 1, 5, 8 + cols.length);
+    const emptyCell = sheet.getCell(5, 1);
+    emptyCell.value = 'No milestones match your search filters.';
+    emptyCell.alignment = { horizontal: 'center', vertical: 'middle' };
+    sheet.getRow(5).height = 40;
+    rowIdx = 6;
+  }
+
+  // Borders & Styles
+  const borderThin = { style: 'thin', color: { argb: 'FFCBD5E1' } };
+  for (let r = 1; r < rowIdx; r++) {
+    for (let c = 1; c <= 8 + cols.length; c++) {
+      const cell = sheet.getCell(r, c);
+      const isGanttCol = c >= 9;
+      const colG = c - 9;
+      const isNewMonth = isGanttCol && (colG === 0 || cols[colG-1].headerLabel !== cols[colG].headerLabel);
+      
+      let borderStyle = { top: borderThin, left: borderThin, bottom: borderThin, right: borderThin };
+      if (isNewMonth) {
+        borderStyle.left = { style: 'medium', color: { argb: 'FF94A3B8' } };
+      }
+      cell.border = borderStyle;
+    }
+  }
+
+  const buffer = await workbook.xlsx.writeBuffer();
+  saveAs(new Blob([buffer]), `${p.name}_Gantt_Chart.xlsx`);
+}
+
+function exportGanttPDF(format = 'a4') {
+  const p = projects[currentIdx];
+  if (!p) return;
+
+  const { minDate, maxDate } = getProjectDateRange(p);
+  const cols = getGanttColumns(minDate, maxDate, currentScale);
+  
+  const headerGroups = [];
+  cols.forEach(c => {
+    const last = headerGroups[headerGroups.length - 1];
+    if (last && last.label === c.headerLabel) {
+      last.span++;
+    } else {
+      headerGroups.push({ label: c.headerLabel, span: 1 });
+    }
+  });
+
+  const fixDate = d => d ? fmtGanttDate(d) : '';
+
+  let html = '<style>' +
+    '.pdf-wrap { font-family: "Segoe UI", Arial, sans-serif; width: 100%; background: #fff; padding: 6px; box-sizing: border-box; }' +
+    '.pdf-header { margin-bottom: 12px; }' +
+    '.pdf-header h1 { font-size: 15px; font-weight: bold; margin: 0; color: #1e3a8a; }' +
+    '.pdf-header p { font-size: 9px; color: #475569; margin: 3px 0 0 0; }' +
+    '.pdf-table { width: 100%; border-collapse: collapse; font-size: 7px; color: #000; table-layout: fixed; }' +
+    '.pdf-table th, .pdf-table td { border: 0.5px solid #cbd5e1; padding: 3px 4px; text-align: center; font-weight: normal; word-break: break-all; }' +
+    '.pdf-table th { font-weight: bold; background-color: #f1f5f9; }' +
+    '.pdf-table tbody { page-break-inside: avoid; }' +
+    '.pdf-table tr { page-break-inside: avoid; }' +
+    '.pdf-table td.gantt-cell { padding: 0; height: 12px; }' +
+    '.pdf-table th.gantt-col-header { padding: 2px 0; font-size: 6px; font-weight: bold; }' +
+    '.pdf-bar-plan { background-color: #93c5fd !important; color: #ffffff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }' +
+    '.pdf-bar-actual { background-color: #6ee7b7 !important; border: 0.5px solid #93c5fd !important; color: #0f172a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }' +
+    '.pdf-bar-plan-Sales { background-color: #f43f5e !important; color: #ffffff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }' +
+    '.pdf-bar-actual-Sales { background-color: #ffe4e6 !important; border: 0.5px solid #f43f5e !important; color: #0f172a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }' +
+    '.pdf-bar-plan-Design { background-color: #8b5cf6 !important; color: #ffffff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }' +
+    '.pdf-bar-actual-Design { background-color: #f5f3ff !important; border: 0.5px solid #8b5cf6 !important; color: #0f172a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }' +
+    '.pdf-bar-plan-Kitting_Store_-1 { background-color: #d97706 !important; color: #ffffff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }' +
+    '.pdf-bar-actual-Kitting_Store_-1 { background-color: #fef3c7 !important; border: 0.5px solid #d97706 !important; color: #0f172a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }' +
+    '.pdf-bar-plan-PPC { background-color: #6366f1 !important; color: #ffffff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }' +
+    '.pdf-bar-actual-PPC { background-color: #e0e7ff !important; border: 0.5px solid #6366f1 !important; color: #0f172a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }' +
+    '.pdf-bar-plan-Purchase { background-color: #14b8a6 !important; color: #ffffff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }' +
+    '.pdf-bar-actual-Purchase { background-color: #ccfbf1 !important; border: 0.5px solid #14b8a6 !important; color: #0f172a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }' +
+    '.pdf-bar-plan-Production { background-color: #f97316 !important; color: #ffffff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }' +
+    '.pdf-bar-actual-Production { background-color: #ffedd5 !important; border: 0.5px solid #f97316 !important; color: #0f172a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }' +
+    '.pdf-bar-plan-Dies___Blocks { background-color: #b45309 !important; color: #ffffff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }' +
+    '.pdf-bar-actual-Dies___Blocks { background-color: #fef3c7 !important; border: 0.5px solid #b45309 !important; color: #0f172a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }' +
+    '.pdf-bar-plan-Kitting_Store_-2 { background-color: #84cc16 !important; color: #ffffff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }' +
+    '.pdf-bar-actual-Kitting_Store_-2 { background-color: #f7fee7 !important; border: 0.5px solid #84cc16 !important; color: #0f172a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }' +
+    '.pdf-bar-plan-Electrical { background-color: #10b981 !important; color: #ffffff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }' +
+    '.pdf-bar-actual-Electrical { background-color: #ecfdf5 !important; border: 0.5px solid #10b981 !important; color: #0f172a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }' +
+    '.pdf-bar-plan-Software { background-color: #64748b !important; color: #ffffff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }' +
+    '.pdf-bar-actual-Software { background-color: #f1f5f9 !important; border: 0.5px solid #64748b !important; color: #0f172a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }' +
+    '.pdf-bar-plan-Assembly { background-color: #d946ef !important; color: #ffffff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }' +
+    '.pdf-bar-actual-Assembly { background-color: #fdf4ff !important; border: 0.5px solid #d946ef !important; color: #0f172a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }' +
+    '.pdf-bar-plan-T_T { background-color: #0ea5e9 !important; color: #ffffff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }' +
+    '.pdf-bar-actual-T_T { background-color: #f0f9ff !important; border: 0.5px solid #0ea5e9 !important; color: #0f172a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }' +
+    '.pdf-bar-plan-I-FAT { background-color: #a855f7 !important; color: #ffffff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }' +
+    '.pdf-bar-actual-I-FAT { background-color: #faf5ff !important; border: 0.5px solid #a855f7 !important; color: #0f172a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }' +
+    '.pdf-bar-plan-C-FAT { background-color: #ec4899 !important; color: #ffffff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }' +
+    '.pdf-bar-actual-C-FAT { background-color: #fdf2f8 !important; border: 0.5px solid #ec4899 !important; color: #0f172a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }' +
+    '.pdf-month-divider { border-left: 1.5px solid #94a3b8 !important; }' +
+    '<\/style>' +
+    '<div class="pdf-wrap">' +
+    '<div class="pdf-header">' +
+    '<h1>PPC Interactive Timeline - ' + p.name + '</h1>' +
+    '<p>KOM: ' + (p.kom || '—') + (p.owner ? ' | Owner: ' + p.owner : '') + ' | Scale: ' + currentScale.toUpperCase() + ' | Exported on ' + new Date().toLocaleDateString() + '</p>' +
+    '</div>' +
+    '<table class="pdf-table">' +
+    '<colgroup>' +
+    '<col style="width: 8%;">' +
+    '<col style="width: 3%;">' +
+    '<col style="width: 18%;">' +
+    '<col style="width: 7%;">' +
+    '<col style="width: 7%;">' +
+    '<col style="width: 7%;">' +
+    '<col style="width: 7%;">' +
+    '<col style="width: 4%;">';
+
+  cols.forEach(() => {
+    html += '<col style="width: ' + (39 / cols.length) + '%;">';
+  });
+
+  html += '</colgroup>' +
+    '<thead>' +
+    '<tr>' +
+    '<th colspan="3" style="text-align: left; background-color: #e2e8f0; font-size: 7.5px;">Milestone Detail</th>' +
+    '<th colspan="2" style="background-color: #e2e8f0; font-size: 7.5px;">PO Timeline</th>' +
+    '<th colspan="2" style="background-color: #e2e8f0; font-size: 7.5px;">Actual Duration</th>' +
+    '<th style="background-color: #e2e8f0;"></th>';
+
+  headerGroups.forEach(hg => {
+    html += '<th colspan="' + hg.span + '" style="background-color: #1e3a8a; color: #fff; font-weight: bold; border-left: 1.5px solid #cbd5e1;">' + hg.label + '</th>';
+  });
+  html += '</tr>';
+
+  html += '<tr>' +
+    '<th style="text-align: left;">Dept.</th>' +
+    '<th>Sr.</th>' +
+    '<th style="text-align: left;">Descriptions</th>' +
+    '<th>Plan Start</th>' +
+    '<th>Plan End</th>' +
+    '<th>Actual Start</th>' +
+    '<th>Actual End</th>' +
+    '<th>Type</th>';
+
+  cols.forEach((c, idx) => {
+    const isHoliday = c.isRedHoliday ? 'color: red; font-weight: bold;' : '';
+    const borderStyle = (idx > 0 && cols[idx - 1].headerLabel !== c.headerLabel) ? 'border-left: 1.5px solid #94a3b8 !important;' : '';
+    const styles = [isHoliday, borderStyle].filter(Boolean).join(' ');
+    html += '<th class="gantt-col-header" ' + (styles ? 'style="' + styles + '"' : '') + '>' + c.label + '</th>';
+  });
+  html += '</tr></thead>';
+
+  let hasVisibleData = false;
+  DEPTS.forEach(d => {
+    if (!visibleDepts.has(d.dept)) return; // skip filtered
+
+    const filteredItems = d.items.filter(item => {
+      const descMatch = item.desc.toLowerCase().includes(activeSearch);
+      const deptMatch = d.dept.toLowerCase().includes(activeSearch);
+      return descMatch || deptMatch;
+    });
+
+    if (filteredItems.length === 0) return;
+    hasVisibleData = true;
+    
+    html += '<tbody>';
+    filteredItems.forEach((item, ii) => {
+      const key = `${d.dept}__${item.sr}`;
+      const m = p.milestones[key] || {};
+
+      function renderGanttPDFRowCells(cols, startDate, endDate, barClass, label, dept) {
+        let html = '';
+        let colIdx = 0;
+        while (colIdx < cols.length) {
+          const c = cols[colIdx];
+          const inRange = rangeOverlaps(startDate, endDate, c.startStr, c.endStr);
+          if (inRange) {
+            let span = 1;
+            while (colIdx + span < cols.length && rangeOverlaps(startDate, endDate, cols[colIdx + span].startStr, cols[colIdx + span].endStr)) {
+              span++;
+            }
+            let customClass = dept ? `${barClass}-${getDeptClassName(dept)}` : '';
+            let classes = `gantt-cell ${barClass} ${customClass}`;
+            if (colIdx > 0 && cols[colIdx - 1].headerLabel !== c.headerLabel) classes += ' pdf-month-divider';
+            let textColor = label === 'Plan' ? '#ffffff' : '#0f172a';
+            html += `<td colspan="${span}" class="${classes}" style="font-weight: bold; font-size: 5px; color: ${textColor}; vertical-align: middle; text-align: center; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding: 0 1px;">${dept}</td>`;
+            colIdx += span;
+          } else {
+            let classes = 'gantt-cell';
+            if (colIdx > 0 && cols[colIdx - 1].headerLabel !== c.headerLabel) classes += ' pdf-month-divider';
+            html += `<td class="${classes}"></td>`;
+            colIdx++;
+          }
+        }
+        return html;
+      }
+
+      // Plan row
+      html += '<tr>';
+      if (ii === 0) {
+        html += '<td rowspan="' + (filteredItems.length * 2) + '" style="text-align: center; vertical-align: middle; font-weight: bold; background-color: #f8fafc;">' + d.dept + '</td>';
+      }
+      html += '<td rowspan="2" style="text-align: center; vertical-align: middle;">' + item.sr + '</td>' +
+        '<td rowspan="2" style="vertical-align: middle; text-align: left;">' + item.desc + '</td>' +
+        '<td rowspan="2" style="text-align: center; vertical-align: middle;">' + fixDate(m.cs) + '</td>' +
+        '<td rowspan="2" style="text-align: center; vertical-align: middle;">' + fixDate(m.ce) + '</td>' +
+        '<td rowspan="2" style="text-align: center; vertical-align: middle;">' + fixDate(m.as) + '</td>' +
+        '<td rowspan="2" style="text-align: center; vertical-align: middle;">' + fixDate(m.ae) + '</td>' +
+        '<td style="text-align: center; font-weight: bold; background-color: #f1f5f9; padding: 2px;">Plan</td>';
+
+      html += renderGanttPDFRowCells(cols, m.cs, m.ce, 'pdf-bar-plan', 'Plan', d.dept);
+      html += '</tr>';
+
+      // Actual row
+      html += '<tr>' +
+        '<td style="text-align: center; font-weight: bold; background-color: #f1f5f9; padding: 2px;">Act.</td>';
+
+      html += renderGanttPDFRowCells(cols, m.as, m.ae, 'pdf-bar-actual', 'Actual', d.dept);
+      html += '</tr>';
+    });
+    html += '</tbody>';
+  });
+
+  if (!hasVisibleData) {
+    html += '<tbody><tr><td colspan="' + (8 + cols.length) + '" style="text-align:center; padding: 20px; color: #94a3b8;">No milestones match your search filters.</td></tr></tbody>';
+  }
+
+  html += '</table></div>';
+
+  const container = document.createElement('div');
+  container.innerHTML = html;
+
+  const opt = {
+    margin:       [0.2, 0.2, 0.2, 0.2],
+    filename:     `${p.name}_Gantt_Chart.pdf`,
+    image:        { type: 'jpeg', quality: 0.98 },
+    html2canvas:  { scale: 2.5, useCORS: true },
+    jsPDF:        { unit: 'in', format: format, orientation: 'landscape' },
+    pagebreak:    { mode: ['css', 'legacy'] }
+  };
+
+  html2pdf().set(opt).from(container).save();
+}
+
+// Kickstart
+init();
+</script>
+</body>
+</html>
