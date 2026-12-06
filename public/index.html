@@ -837,8 +837,11 @@
   <!-- Empty State -->
   <div class="empty-state" id="empty-state">
     <i class="ti ti-clipboard-list" aria-hidden="true"></i>
-    <p>No projects yet. Create your first project to get started.</p>
-    <button class="btn btn-primary" onclick="openNewProject()"><i class="ti ti-plus" aria-hidden="true"></i> Create Project</button>
+    <p>No projects yet. Create your first project or load sample demo data.</p>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+      <button class="btn btn-primary" onclick="openNewProject()"><i class="ti ti-plus" aria-hidden="true"></i> Create Project</button>
+      <button class="btn btn-blue" onclick="loadDemoData()"><i class="ti ti-database-import" aria-hidden="true"></i> Load Demo Data</button>
+    </div>
   </div>
 
   <!-- Project View -->
@@ -1175,14 +1178,138 @@ function showToast(message, type = 'success') {
   }, 4000);
 }
 
+function getDemoProjects() {
+  return [
+    {
+      id: 1,
+      name: "Auto Tube Filling Line - Model TF-200 (IO-4012)",
+      kom: "KOM-2026-041",
+      owner: "Rajesh Kulkarni",
+      ps: "2026-10-01",
+      pe: "2026-12-28",
+      as: "2026-10-02",
+      ae: "",
+      status: "active",
+      category: "MM",
+      milestones: {
+        "Sales__1": { cs: "2026-10-01", ce: "2026-10-03", as: "2026-10-02", ae: "2026-10-03" },
+        "Sales__2": { cs: "2026-10-04", ce: "2026-10-06", as: "2026-10-04", ae: "2026-10-06" },
+        "Sales__3": { cs: "2026-10-07", ce: "2026-10-09", as: "2026-10-07", ae: "2026-10-10" },
+        "Design__1": { cs: "2026-10-10", ce: "2026-10-18", as: "2026-10-10", ae: "2026-10-20" },
+        "Design__2": { cs: "2026-10-15", ce: "2026-10-22", as: "2026-10-16", ae: "2026-10-23" },
+        "Electrical-B/T BOM__1": { cs: "2026-10-18", ce: "2026-10-24", as: "2026-10-18", ae: "2026-10-24" },
+        "Kitting Store__1": { cs: "2026-10-23", ce: "2026-10-26", as: "2026-10-24", ae: "2026-10-27" },
+        "Purchase-B/T Materials__1": { cs: "2026-10-25", ce: "2026-11-08", as: "2026-10-26", ae: "2026-11-16" },
+        "PPC__1": { cs: "2026-10-27", ce: "2026-10-30", as: "2026-10-27", ae: "2026-10-30" },
+        "Purchase- raw material__1": { cs: "2026-10-31", ce: "2026-11-09", as: "2026-10-31", ae: "2026-11-11" },
+        "PPC __1": { cs: "2026-11-10", ce: "2026-11-14", as: "2026-11-12", ae: "2026-11-16" },
+        "PPC __2": { cs: "2026-11-12", ce: "2026-11-17", as: "2026-11-13", ae: "2026-11-17" },
+        "Production__1": { cs: "2026-11-15", ce: "2026-11-26", as: "2026-11-16", ae: "2026-12-01" },
+        "Production__2": { cs: "2026-11-17", ce: "2026-11-27", as: "2026-11-18", ae: "2026-11-28" },
+        "Dies & Blocks__1": { cs: "2026-11-22", ce: "2026-11-29", as: "2026-11-23", ae: "2026-11-29" },
+        "Kitting Store __1": { cs: "2026-11-29", ce: "2026-12-02", as: "2026-12-01", ae: "2026-12-04" },
+        "Electrical- drawings__1": { cs: "2026-11-28", ce: "2026-12-03", as: "2026-11-29", ae: "2026-12-03" },
+        "Assembly__1": { cs: "2026-12-03", ce: "2026-12-12", as: "2026-12-04", ae: "" },
+        "Assembly__2": { cs: "2026-12-06", ce: "2026-12-14", as: "", ae: "" },
+        "Electrical & Software__1": { cs: "2026-12-13", ce: "2026-12-17", as: "", ae: "" },
+        "Software__1": { cs: "2026-12-16", ce: "2026-12-20", as: "", ae: "" },
+        "T&T__1": { cs: "2026-12-21", ce: "2026-12-23", as: "", ae: "" },
+        "T&T__2": { cs: "2026-12-22", ce: "2026-12-24", as: "", ae: "" },
+        "I-FAT__1": { cs: "2026-12-25", ce: "2026-12-26", as: "", ae: "" },
+        "C-FAT__1": { cs: "2026-12-27", ce: "2026-12-28", as: "", ae: "" }
+      }
+    },
+    {
+      id: 2,
+      name: "High-Speed Cartoning Machine CM-150 (IO-3985)",
+      kom: "KOM-2026-028",
+      owner: "Sneha Deshmukh",
+      ps: "2026-07-01",
+      pe: "2026-10-15",
+      as: "2026-07-01",
+      ae: "2026-10-14",
+      status: "completed",
+      category: "MM",
+      milestones: {
+        "Sales__1": { cs: "2026-07-01", ce: "2026-07-03", as: "2026-07-01", ae: "2026-07-03" },
+        "Sales__2": { cs: "2026-07-04", ce: "2026-07-06", as: "2026-07-04", ae: "2026-07-06" },
+        "Sales__3": { cs: "2026-07-07", ce: "2026-07-09", as: "2026-07-07", ae: "2026-07-09" },
+        "Design__1": { cs: "2026-07-10", ce: "2026-07-20", as: "2026-07-10", ae: "2026-07-19" },
+        "Design__2": { cs: "2026-07-16", ce: "2026-07-25", as: "2026-07-16", ae: "2026-07-24" },
+        "Electrical-B/T BOM__1": { cs: "2026-07-20", ce: "2026-07-27", as: "2026-07-20", ae: "2026-07-27" },
+        "Kitting Store__1": { cs: "2026-07-26", ce: "2026-07-29", as: "2026-07-26", ae: "2026-07-29" },
+        "Purchase-B/T Materials__1": { cs: "2026-07-28", ce: "2026-08-14", as: "2026-07-28", ae: "2026-08-14" },
+        "PPC__1": { cs: "2026-07-30", ce: "2026-08-03", as: "2026-07-30", ae: "2026-08-02" },
+        "Purchase- raw material__1": { cs: "2026-08-04", ce: "2026-08-15", as: "2026-08-04", ae: "2026-08-14" },
+        "PPC __1": { cs: "2026-08-16", ce: "2026-08-20", as: "2026-08-16", ae: "2026-08-20" },
+        "PPC __2": { cs: "2026-08-18", ce: "2026-08-22", as: "2026-08-18", ae: "2026-08-22" },
+        "Production__1": { cs: "2026-08-21", ce: "2026-09-05", as: "2026-08-21", ae: "2026-09-04" },
+        "Production__2": { cs: "2026-08-23", ce: "2026-09-07", as: "2026-08-23", ae: "2026-09-07" },
+        "Dies & Blocks__1": { cs: "2026-09-01", ce: "2026-09-10", as: "2026-09-01", ae: "2026-09-09" },
+        "Kitting Store __1": { cs: "2026-09-10", ce: "2026-09-14", as: "2026-09-10", ae: "2026-09-14" },
+        "Electrical- drawings__1": { cs: "2026-09-08", ce: "2026-09-14", as: "2026-09-08", ae: "2026-09-13" },
+        "Assembly__1": { cs: "2026-09-15", ce: "2026-09-26", as: "2026-09-15", ae: "2026-09-25" },
+        "Assembly__2": { cs: "2026-09-20", ce: "2026-09-29", as: "2026-09-20", ae: "2026-09-29" },
+        "Electrical & Software__1": { cs: "2026-09-27", ce: "2026-10-02", as: "2026-09-27", ae: "2026-10-02" },
+        "Software__1": { cs: "2026-10-01", ce: "2026-10-06", as: "2026-10-01", ae: "2026-10-05" },
+        "T&T__1": { cs: "2026-10-07", ce: "2026-10-10", as: "2026-10-07", ae: "2026-10-09" },
+        "T&T__2": { cs: "2026-10-08", ce: "2026-10-11", as: "2026-10-08", ae: "2026-10-11" },
+        "I-FAT__1": { cs: "2026-10-12", ce: "2026-10-13", as: "2026-10-12", ae: "2026-10-13" },
+        "C-FAT__1": { cs: "2026-10-14", ce: "2026-10-15", as: "2026-10-14", ae: "2026-10-14" }
+      }
+    },
+    {
+      id: 3,
+      name: "Rotary Capping Tooling Kit - 38mm (IO-4004)",
+      kom: "KOM-2026-035",
+      owner: "Vikram Patil",
+      ps: "2026-08-10",
+      pe: "2026-11-10",
+      as: "2026-08-12",
+      ae: "2026-11-18",
+      status: "completed",
+      category: "T",
+      milestones: {
+        "Sales__1": { cs: "2026-08-10", ce: "2026-08-12", as: "2026-08-12", ae: "2026-08-14" },
+        "Sales__3": { cs: "2026-08-13", ce: "2026-08-15", as: "2026-08-14", ae: "2026-08-17" },
+        "Design__2": { cs: "2026-08-16", ce: "2026-08-26", as: "2026-08-18", ae: "2026-09-01" },
+        "Kitting Store__1": { cs: "2026-08-27", ce: "2026-08-30", as: "2026-09-02", ae: "2026-09-05" },
+        "Purchase-B/T Materials__1": { cs: "2026-08-31", ce: "2026-09-12", as: "2026-09-05", ae: "2026-09-18" },
+        "PPC__1": { cs: "2026-09-01", ce: "2026-09-04", as: "2026-09-05", ae: "2026-09-08" },
+        "Purchase- raw material__1": { cs: "2026-09-05", ce: "2026-09-14", as: "2026-09-09", ae: "2026-09-20" },
+        "PPC __2": { cs: "2026-09-15", ce: "2026-09-19", as: "2026-09-21", ae: "2026-09-25" },
+        "Production__2": { cs: "2026-09-20", ce: "2026-10-05", as: "2026-09-26", ae: "2026-10-18" },
+        "Dies & Blocks__1": { cs: "2026-10-01", ce: "2026-10-08", as: "2026-10-12", ae: "2026-10-20" },
+        "Kitting Store __1": { cs: "2026-10-09", ce: "2026-10-12", as: "2026-10-20", ae: "2026-10-23" },
+        "Assembly__2": { cs: "2026-10-13", ce: "2026-10-24", as: "2026-10-24", ae: "2026-11-06" },
+        "T&T__2": { cs: "2026-10-25", ce: "2026-11-02", as: "2026-11-07", ae: "2026-11-14" },
+        "I-FAT__1": { cs: "2026-11-03", ce: "2026-11-06", as: "2026-11-14", ae: "2026-11-16" },
+        "C-FAT__1": { cs: "2026-11-07", ce: "2026-11-10", as: "2026-11-17", ae: "2026-11-18" }
+      }
+    }
+  ];
+}
+
+function loadDemoData() {
+  projects = normalizeProjects(getDemoProjects());
+  currentIdx = 0;
+  localStorage.setItem('ppc_projects', JSON.stringify(projects));
+  renderAll();
+  showToast('Demo projects loaded!', 'success');
+}
+
 function init() {
   const cached = localStorage.getItem('ppc_projects');
-  if (cached) {
+  if (cached === null) {
+    projects = normalizeProjects(getDemoProjects());
+    localStorage.setItem('ppc_projects', JSON.stringify(projects));
+  } else {
     try {
       projects = normalizeProjects(JSON.parse(cached));
     } catch (e) {
       console.error('Failed to parse cached projects:', e);
-      projects = [];
+      projects = normalizeProjects(getDemoProjects());
+      localStorage.setItem('ppc_projects', JSON.stringify(projects));
     }
   }
   renderAll();
